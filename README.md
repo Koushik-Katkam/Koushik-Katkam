@@ -14,7 +14,7 @@ Warangal / Hyderabad, India
 
 ## About
 
-I am a B.Tech Data Science student at Kakatiya University College of Engineering and Technology (KUCET), Warangal. I design and build applied software systems spanning edge computer vision, AST-based data governance, document intelligence, privacy-first geospatial routing, and interactive graphics.
+I am a B.Tech Data Science student at Kakatiya University College of Engineering and Technology (KUCET), Warangal, and an open-source contributor in the [FOSSASIA](https://github.com/fossasia) community (CodeHeat team). I design and build applied software systems spanning edge computer vision, AST-based data governance, document intelligence, privacy-first geospatial routing, and interactive graphics.
 
 My work emphasizes explicit validation boundaries, mathematical invariant guarantees, data provenance, and transparent reporting of prototype constraints.
 
@@ -27,16 +27,31 @@ My work emphasizes explicit validation boundaries, mathematical invariant guaran
 
 ## Open-Source Contributions
 
-Contributed five merged pull requests to [sickn33/agentic-awesome-skills](https://github.com/sickn33/agentic-awesome-skills):
+### [FOSSASIA](https://github.com/fossasia) (Organization Member & CodeHeat Team)
+Active pull requests under review (3 open):
+- [`fossasia/voxbento#1467`](https://github.com/fossasia/voxbento/pull/1467) *(Open)* — Keep positive subtitle cue duration after millisecond rounding (`api_v1`).
+- [`fossasia/voxbento#1463`](https://github.com/fossasia/voxbento/pull/1463) *(Open)* — Restart transcription worker when rejoining live after portal restart (`booth`).
+- [`fossasia/badgemagic-go#6`](https://github.com/fossasia/badgemagic-go/pull/6) *(Open)* — Sample `SetImage` pixels relative to `bounds.Min` (`Go`).
 
-### Original Skill Development
-- [Cinematic UI/UX](https://github.com/sickn33/agentic-awesome-skills/pull/2420) — Production-oriented motion engineering, GSAP, Lenis, canvas experiences, kinetic typography, and motion accessibility.
-- [Codebase-Aware UI Prompts](https://github.com/sickn33/agentic-awesome-skills/pull/2421) — Architecture-preserving AI prompts, component discovery, design-system inheritance, and implementation verification.
+### [sickn33/agentic-awesome-skills](https://github.com/sickn33/agentic-awesome-skills) (25 Merged PRs, 1 Open)
 
-### Documentation & Quality Fixes
-- [PR #2418](https://github.com/sickn33/agentic-awesome-skills/pull/2418) — Corrected YAML syntax and Terraform block tags in `alerting-oncall`.
-- [PR #2419](https://github.com/sickn33/agentic-awesome-skills/pull/2419) — Supplied missing statement in `azure-storage-queue-py` peek loop.
-- [PR #2422](https://github.com/sickn33/agentic-awesome-skills/pull/2422) — Corrected shell code fence syntax in `deployment-pipeline-design`.
+**Original UI/UX Skills (2 merged):**
+- [`#2420`](https://github.com/sickn33/agentic-awesome-skills/pull/2420) — `cinematic-ui-ux`: GSAP, Lenis, canvas experiences, kinetic typography, and motion accessibility.
+- [`#2421`](https://github.com/sickn33/agentic-awesome-skills/pull/2421) — `codebase-aware-ui-prompts`: architecture-preserving UI prompting and design-system inheritance.
+
+**Technical Audit & Verification Skills (18 merged across 5 domains):**
+- **Data, Geospatial & Scientific Formats (5):** [NetCDF CF-time (`#2688`)](https://github.com/sickn33/agentic-awesome-skills/pull/2688), [GeoParquet metadata (`#2687`)](https://github.com/sickn33/agentic-awesome-skills/pull/2687), [STAC catalog validation (`#2668`)](https://github.com/sickn33/agentic-awesome-skills/pull/2668), [Iceberg snapshot review (`#2669`)](https://github.com/sickn33/agentic-awesome-skills/pull/2669), and [Avro schema evolution (`#2674`)](https://github.com/sickn33/agentic-awesome-skills/pull/2674).
+- **AI, ML & WebAssembly Runtimes (2):** [ONNX opset compatibility (`#2689`)](https://github.com/sickn33/agentic-awesome-skills/pull/2689) and [WebAssembly WIT (`#2690`)](https://github.com/sickn33/agentic-awesome-skills/pull/2690).
+- **Cloud-Native, Infrastructure & Observability (4):** [OCI image platforms (`#2684`)](https://github.com/sickn33/agentic-awesome-skills/pull/2684), [Kubernetes CRDs (`#2682`)](https://github.com/sickn33/agentic-awesome-skills/pull/2682), [Prometheus alert rules (`#2685`)](https://github.com/sickn33/agentic-awesome-skills/pull/2685), and [Terraform provider lockfiles (`#2694`)](https://github.com/sickn33/agentic-awesome-skills/pull/2694).
+- **Web Protocols, Calendars & Packaging (4):** [SSE reconnect replay (`#2672`)](https://github.com/sickn33/agentic-awesome-skills/pull/2672), [HTTP range responses (`#2683`)](https://github.com/sickn33/agentic-awesome-skills/pull/2683), [iCalendar recurrence (`#2673`)](https://github.com/sickn33/agentic-awesome-skills/pull/2673), and [npm package exports (`#2667`)](https://github.com/sickn33/agentic-awesome-skills/pull/2667).
+- **Accessibility, Design Systems & Motion Assets (3):** [EPUB accessibility (`#2692`)](https://github.com/sickn33/agentic-awesome-skills/pull/2692), [design-token aliases (`#2691`)](https://github.com/sickn33/agentic-awesome-skills/pull/2691), and [dotLottie bundles (`#2693`)](https://github.com/sickn33/agentic-awesome-skills/pull/2693).
+
+**Existing Skill Corrections (5 merged):**
+- TypeScript overlapping-key safety ([`#2646`](https://github.com/sickn33/agentic-awesome-skills/pull/2646)), Bash worker exit status ([`#2647`](https://github.com/sickn33/agentic-awesome-skills/pull/2647)), and YAML/Terraform/Azure/shell syntax fixes ([`#2418`](https://github.com/sickn33/agentic-awesome-skills/pull/2418), [`#2419`](https://github.com/sickn33/agentic-awesome-skills/pull/2419), [`#2422`](https://github.com/sickn33/agentic-awesome-skills/pull/2422)).
+
+**Ongoing Verification Wave (1 open PR, not merged):**
+- [`#2707`](https://github.com/sickn33/agentic-awesome-skills/pull/2707) *(Open)* — Git source-release integrity verification bundle (4 skills).
+- Coordinated via [Discussion `#2708`](https://github.com/sickn33/agentic-awesome-skills/discussions/2708): 32 verification skills prepared across 10 coherent workflow bundles — 4 submitted in PR `#2707` and 28 preserved publicly across nine bundle branches on [the contributor fork](https://github.com/Koushik-Katkam/agentic-awesome-skills) *(pending review; not counted as merged)*.
 
 ---
 
@@ -44,23 +59,21 @@ Contributed five merged pull requests to [sickn33/agentic-awesome-skills](https:
 
 ### [K² — Classroom Attendance Proposal System](https://github.com/Koushik-Katkam/K-Squared-Face-Recognition-Attendance-System)
 **Institutional classroom-photo attendance proposal system for Kakatiya University College of Engineering & Technology (KUCET)**
-- Replaces single-face biometric punch kiosks and paper attendance ledgers with an asynchronous, multi-face classroom sweep workflow.
-- Computer vision operates strictly as an evidence producer rather than an authoritative decision maker: faculty captures sweep photos, reviews candidate proposals against immutable roster snapshots, and commits atomic verified attendance records.
-- Integrates physical camera sweep streaming, OpenCV YuNet face detection, and 5-landmark aligned SFace 128-D vector extraction alongside ArcFace ResNet-50 embeddings (open-set threshold tau = 0.60) with ONNX Runtime.
-- **Security, Privacy & Receipts:** Ephemeral frame wiping, client SHA-256 anchoring, zero raw facial image storage, and server-issued HMAC-SHA256 attendance receipts.
-- **Verification:** 86 unit and governance tests, 15 Playwright E2E browser tests, 5 mathematical invariant suites, Flutter static analysis, and TypeScript/Dart cross-language contracts.
+- Replaces single-face biometric punch kiosks and paper attendance ledgers with an asynchronous, multi-face classroom sweep workflow where computer vision operates strictly as an evidence producer rather than an autonomous attendance authority.
+- Integrates physical camera sweep streaming, OpenCV YuNet face detection, and 5-landmark aligned SFace 128-D embeddings alongside ArcFace ResNet-50 embeddings (open-set threshold tau = 0.60) and reproducible K²-UFIN ONNX tooling.
+- **V9 Security, Privacy & Reliability Upgrades:** Consent-bound enrollment, ECDSA-signed class packs, AES-256-GCM encrypted backups and mobile drafts, timetable occurrence binding, idempotent attendance commits, durable event outbox, fenced inference leases, and server-issued HMAC-SHA256 receipts with zero raw facial image persistence.
+- **Verification & Scope:** 14 GitHub CI checks passing; local suites pass 289 backend tests, 16 Playwright browser tests, and 53 Flutter tests (15 additional backend tests require approved evaluation data or optional model artifacts; institution-wide MFA rollout and formal institutional release approval remain open).
 - **Release & Live App:** [FRS v7.1.0 on GitHub Releases](https://github.com/Koushik-Katkam/K-Squared-Face-Recognition-Attendance-System/releases/tag/v7.1.0) (includes downloadable Android APK asset) | [Admin Console](https://k-squared-face-recognition-attendan.vercel.app/) | [Official Technical Wiki](https://github.com/Koushik-Katkam/K-Squared-Face-Recognition-Attendance-System/wiki)
 - **Stack:** Python 3.12, FastAPI, Flutter, Next.js 15, PostgreSQL 16, OpenCV YuNet, SFace, ArcFace, ONNX Runtime, Docker Compose
 
-### [SchemaSense 2.0](https://github.com/Koushik-Katkam/schemasense)
+### [SchemaSense](https://github.com/Koushik-Katkam/schemasense)
 **AI-native database intelligence, governance, and multi-cloud schema analysis platform**
 - Connects to relational and cloud databases (PostgreSQL, MySQL, SQLite, AWS RDS, Cloud SQL, Supabase, Neon) to generate interactive data dictionaries, profile data quality, classify sensitive PII entities, and export DBML/DDL schemas.
-- Features a dual-mode operational architecture: lightweight Simple Mode (Streamlit) for exploratory analysis and Advanced Mode (FastAPI, Celery, Redis, PostgreSQL) for asynchronous cataloging and deep audit workflows.
-- Implements SQLGuard with dialect-aware Python AST parsing and an optional native Rust core (`crates/schemasense_core`) with Rayon parallelism and PyO3 ABI3 bindings, enforcing a strict read-only boundary on user queries.
-- Manages an automated 12-state LangGraph agent execution lifecycle with permission checks and human-in-the-loop review gating.
-- **Verification:** 450+ automated tests (91% code coverage), 54 adversarial SQL AST tests, CycloneDX SBOM v1.5, and detect-secrets security baseline.
+- Features a dual-mode operational architecture: Simple Mode (Streamlit) for exploratory triage and Advanced Mode (FastAPI, Celery, Redis, PostgreSQL) with a 12-state LangGraph agent execution lifecycle and human-in-the-loop approval gating.
+- Implements SQLGuard with dialect-aware Python AST parsing and an optional native Rust core (`crates/schemasense_core`) with Rayon parallelism and PyO3 ABI3 bindings, enforcing a strict read-only conjunction boundary.
+- **Security Hardening (3.0 Stabilization):** PyJWT OIDC/JWKS and signed IAP verification, DB-backed salted PBKDF2 API keys, default-deny tenant RBAC/SSE authorization, Fernet/MultiFernet + vault connector secrets, dial-time TLS/host-allowlist SSRF protections, SHA-pinned CI workflows, `pylock.toml`, and CycloneDX SBOM v1.5.
 - **Live Demo:** [SchemaSense on Streamlit](https://neural-nexus-schemasense-n9aixu78zu8ebbbahcvvhc.streamlit.app/)
-- **Stack:** Python, Rust, PyO3, FastAPI, Streamlit, LangGraph, SQLAlchemy, sqlglot, PostgreSQL, MySQL, SQLite, Redis, Celery
+- **Stack:** Python 3.11+, Rust, PyO3, FastAPI, Streamlit, LangGraph, SQLAlchemy, sqlglot, PostgreSQL, MySQL, SQLite, Redis, Celery
 
 ### [ResQ — Unified Women's Safety & Action Platform](https://github.com/Koushik-Katkam/Vyshuuu-Unified-Women-Safety-Action-Platform)
 **Evidence-first women's safety, pedestrian navigation, and statutory grievance escalation platform**
@@ -163,7 +176,7 @@ Contributed five merged pull requests to [sickn33/agentic-awesome-skills](https:
 
 ## Technical Skills
 
-- **Languages:** Rust, Python, TypeScript, JavaScript, Kotlin, Dart, SQL, HTML, CSS, GLSL
+- **Languages:** Rust, Python, TypeScript, JavaScript, Go, Kotlin, Dart, SQL, HTML, CSS, GLSL
 - **Frameworks & Runtimes:** Next.js (15/16), React (18/19), FastAPI, Fastify, Node.js (22 LTS), Flutter, Android SDK, Jetpack Compose, React Native / Expo, Streamlit, Turborepo
 - **AI, ML & Computer Vision:** PyTorch, MediaPipe Tasks Vision, SCRFD Face Detection, ArcFace ResNet-50, OpenCV YuNet, SFace, ONNX Runtime, Document-Grounded RAG, LangGraph, Google Gemini API, Anthropic Claude, Vercel AI SDK, sqlglot, Langfuse, Grad-CAM, NetCDF4, HDF5, xarray
 - **Databases & Storage:** PostgreSQL 16 (pgvector), Supabase, PostGIS, SQLite / Android Room, Firebase Firestore, MySQL, Redis, Prisma, SQLAlchemy, Alembic
