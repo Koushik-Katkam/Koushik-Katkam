@@ -33,13 +33,14 @@ Active pull requests under review (3 open):
 - [`fossasia/voxbento#1463`](https://github.com/fossasia/voxbento/pull/1463) *(Open)* — Restart transcription worker when rejoining live after portal restart (`booth`).
 - [`fossasia/badgemagic-go#6`](https://github.com/fossasia/badgemagic-go/pull/6) *(Open)* — Sample `SetImage` pixels relative to `bounds.Min` (`Go`).
 
-### [sickn33/agentic-awesome-skills](https://github.com/sickn33/agentic-awesome-skills) (25 Merged PRs, 1 Open)
+### [sickn33/agentic-awesome-skills](https://github.com/sickn33/agentic-awesome-skills) (26 Merged PRs — 24 Original Merged Skills, 5 Corrections)
 
 **Original UI/UX Skills (2 merged):**
 - [`#2420`](https://github.com/sickn33/agentic-awesome-skills/pull/2420) — `cinematic-ui-ux`: GSAP, Lenis, canvas experiences, kinetic typography, and motion accessibility.
 - [`#2421`](https://github.com/sickn33/agentic-awesome-skills/pull/2421) — `codebase-aware-ui-prompts`: architecture-preserving UI prompting and design-system inheritance.
 
-**Technical Audit & Verification Skills (18 merged across 5 domains):**
+**Technical Audit & Verification Skills (22 merged across 6 domains):**
+- **Git Source-Release Integrity (4, [`#2707`](https://github.com/sickn33/agentic-awesome-skills/pull/2707)):** `git-tree-path-portability-audit`, `zip-filename-encoding-audit`, `git-submodule-release-archive-coverage`, and `git-lfs-pointer-payload-audit`.
 - **Data, Geospatial & Scientific Formats (5):** [NetCDF CF-time (`#2688`)](https://github.com/sickn33/agentic-awesome-skills/pull/2688), [GeoParquet metadata (`#2687`)](https://github.com/sickn33/agentic-awesome-skills/pull/2687), [STAC catalog validation (`#2668`)](https://github.com/sickn33/agentic-awesome-skills/pull/2668), [Iceberg snapshot review (`#2669`)](https://github.com/sickn33/agentic-awesome-skills/pull/2669), and [Avro schema evolution (`#2674`)](https://github.com/sickn33/agentic-awesome-skills/pull/2674).
 - **AI, ML & WebAssembly Runtimes (2):** [ONNX opset compatibility (`#2689`)](https://github.com/sickn33/agentic-awesome-skills/pull/2689) and [WebAssembly WIT (`#2690`)](https://github.com/sickn33/agentic-awesome-skills/pull/2690).
 - **Cloud-Native, Infrastructure & Observability (4):** [OCI image platforms (`#2684`)](https://github.com/sickn33/agentic-awesome-skills/pull/2684), [Kubernetes CRDs (`#2682`)](https://github.com/sickn33/agentic-awesome-skills/pull/2682), [Prometheus alert rules (`#2685`)](https://github.com/sickn33/agentic-awesome-skills/pull/2685), and [Terraform provider lockfiles (`#2694`)](https://github.com/sickn33/agentic-awesome-skills/pull/2694).
@@ -49,9 +50,8 @@ Active pull requests under review (3 open):
 **Existing Skill Corrections (5 merged):**
 - TypeScript overlapping-key safety ([`#2646`](https://github.com/sickn33/agentic-awesome-skills/pull/2646)), Bash worker exit status ([`#2647`](https://github.com/sickn33/agentic-awesome-skills/pull/2647)), and YAML/Terraform/Azure/shell syntax fixes ([`#2418`](https://github.com/sickn33/agentic-awesome-skills/pull/2418), [`#2419`](https://github.com/sickn33/agentic-awesome-skills/pull/2419), [`#2422`](https://github.com/sickn33/agentic-awesome-skills/pull/2422)).
 
-**Ongoing Verification Wave (1 open PR, not merged):**
-- [`#2707`](https://github.com/sickn33/agentic-awesome-skills/pull/2707) *(Open)* — Git source-release integrity verification bundle (4 skills).
-- Coordinated via [Discussion `#2708`](https://github.com/sickn33/agentic-awesome-skills/discussions/2708): 32 verification skills prepared across 10 coherent workflow bundles — 4 submitted in PR `#2707` and 28 preserved publicly across nine bundle branches on [the contributor fork](https://github.com/Koushik-Katkam/agentic-awesome-skills) *(pending review; not counted as merged)*.
+**Remaining Verification Wave (28 prepared skills across B02–B10, staged on fork):**
+- Coordinated via [Discussion `#2708`](https://github.com/sickn33/agentic-awesome-skills/discussions/2708): following the merge of the 4-skill pilot (`#2707`), the remaining 28 verification skills remain preserved across nine branches (`B02`–`B10`) on [the contributor fork](https://github.com/Koushik-Katkam/agentic-awesome-skills) for sequential submission *(not yet opened upstream or counted as merged)*.
 
 ---
 
