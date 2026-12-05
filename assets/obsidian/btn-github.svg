@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 112 40" width="112" height="40" role="img" aria-label="GitHub"><style>.sans{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.mono{font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,"Liberation Mono",monospace}
+.p{fill:none;stroke:#e4e4e7;stroke-width:2;stroke-linecap:round;stroke-dasharray:6 200;stroke-dashoffset:8}
+@keyframes breathe{50%{opacity:.35}}
+.breathe{animation:breathe 2.8s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}.p{opacity:0}}</style><rect x=".5" y=".5" width="111" height="39" rx="8" fill="#07080d" stroke="#2a2e3f"/><circle cx="18" cy="20" r="3" fill="#e4e4e7"/><text class="mono" x="30" y="24.5" font-size="13" fill="#f4f4f5">GitHub</text><path d="M90 23l6 -6M91.5 17h4.5v4.5" fill="none" stroke="#a1a1aa" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>

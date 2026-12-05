@@ -1,0 +1,30 @@
+name: Verify Profile README & SVGs
+
+on:
+  push:
+    branches: [main, readme]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Rebuild SVGs and check for drift
+        run: |
+          node scripts/build-svgs.mjs
+          git diff --exit-code assets/
+
+      - name: Verify README integrity and SVG metadata
+        run: node scripts/verify-readme.mjs

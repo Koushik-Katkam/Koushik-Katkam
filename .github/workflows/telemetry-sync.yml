@@ -1,0 +1,44 @@
+name: Sync Live GitHub Telemetry
+
+on:
+  schedule:
+    - cron: "0 */12 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Fetch live GitHub telemetry
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/sync-telemetry.mjs
+
+      - name: Rebuild dual-theme SVG cards
+        run: node scripts/build-svgs.mjs
+
+      - name: Verify README integrity
+        run: node scripts/verify-readme.mjs
+
+      - name: Commit updated telemetry and SVGs if changed
+        run: |
+          if git diff --quiet data/telemetry.json assets/; then
+            echo "No telemetry changes detected."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/telemetry.json assets/obsidian assets/paper
+          git commit -m "chore(telemetry): sync live GitHub PR and repo stats"
+          git push

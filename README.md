@@ -1,31 +1,66 @@
-<div align="center">
+<a href="https://koushik-katkam.github.io">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/obsidian/banner.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/paper/banner.svg">
+  <img src="assets/obsidian/banner.svg" width="100%" alt="Koushik Katkam — Applied AI, Systems and Full-Stack Engineering. Python, Rust, TypeScript, Flutter, Kotlin, Go.">
+</picture>
+</a>
 
-# Koushik Katkam
+<p align="center">B.Tech Data Science @ KUCET. Applied AI, Rust/Python systems, cybersecurity &amp; mobile engineering.</p>
 
-**Full-Stack Systems Builder | Applied AI & Data Engineering | Mobile & Spatial Computing**
+<p align="center">
+<a href="https://koushik-katkam.github.io"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/obsidian/btn-portfolio.svg"><source media="(prefers-color-scheme: light)" srcset="assets/paper/btn-portfolio.svg"><img src="assets/obsidian/btn-portfolio.svg" height="40" alt="Interactive Portfolio: koushik-katkam.github.io"></picture></a>&nbsp;
+<a href="https://github.com/Koushik-Katkam"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/obsidian/btn-github.svg"><source media="(prefers-color-scheme: light)" srcset="assets/paper/btn-github.svg"><img src="assets/obsidian/btn-github.svg" height="40" alt="GitHub: Koushik-Katkam"></picture></a>&nbsp;
+<a href="https://linkedin.com/in/koushik-katkam"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/obsidian/btn-linkedin.svg"><source media="(prefers-color-scheme: light)" srcset="assets/paper/btn-linkedin.svg"><img src="assets/obsidian/btn-linkedin.svg" height="40" alt="LinkedIn: Koushik Katkam"></picture></a>&nbsp;
+<a href="https://huggingface.co/Koushik-Katkam"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/obsidian/btn-huggingface.svg"><source media="(prefers-color-scheme: light)" srcset="assets/paper/btn-huggingface.svg"><img src="assets/obsidian/btn-huggingface.svg" height="40" alt="Hugging Face: Koushik-Katkam"></picture></a>&nbsp;
+<a href="https://orcid.org/0009-0000-8084-557X"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/obsidian/btn-orcid.svg"><source media="(prefers-color-scheme: light)" srcset="assets/paper/btn-orcid.svg"><img src="assets/obsidian/btn-orcid.svg" height="40" alt="ORCID: 0009-0000-8084-557X"></picture></a>&nbsp;
+<a href="https://me.developers.google.com/u/koushik-katkam"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/obsidian/btn-gdev.svg"><source media="(prefers-color-scheme: light)" srcset="assets/paper/btn-gdev.svg"><img src="assets/obsidian/btn-gdev.svg" height="40" alt="Google Developer Profile"></picture></a>&nbsp;
+<a href="mailto:koushikkatkam@gmail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/obsidian/btn-email.svg"><source media="(prefers-color-scheme: light)" srcset="assets/paper/btn-email.svg"><img src="assets/obsidian/btn-email.svg" height="40" alt="Email: koushikkatkam@gmail.com"></picture></a>
+</p>
 
-Warangal / Hyderabad, India
-
-[GitHub](https://github.com/Koushik-Katkam) | [LinkedIn](https://linkedin.com/in/koushik-katkam) | [Hugging Face](https://huggingface.co/Koushik-Katkam) | [Kaggle](https://www.kaggle.com/koushikkatkam) | [ORCID](https://orcid.org/0009-0000-8084-557X) | [Email](mailto:koushikkatkam@gmail.com)
-
-</div>
+> [!NOTE]
+> Telemetry numbers are tracked in `data/telemetry.json` and synced every 12 hours via self-hosted GitHub Actions without third-party stat proxies. Explore live interactive demos at [koushik-katkam.github.io](https://koushik-katkam.github.io).
 
 ---
 
-## About
+## Things I Built
 
-I am a B.Tech Data Science student at Kakatiya University College of Engineering and Technology (KUCET), Warangal, and an open-source contributor in the [FOSSASIA](https://github.com/fossasia) community (CodeHeat team). I design and build applied software systems spanning edge computer vision, AST-based data governance, document intelligence, privacy-first geospatial routing, and interactive graphics.
+<a href="https://github.com/Koushik-Katkam/K-Squared-Face-Recognition-Attendance-System"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/obsidian/k2-frs.svg"><source media="(prefers-color-scheme: light)" srcset="assets/paper/k2-frs.svg"><img src="assets/obsidian/k2-frs.svg" width="100%" alt="K² Classroom Attendance System, 289 backend tests passing: institutional YuNet and SFace proposal pipeline for KUCET."></picture></a>
+<a href="https://github.com/Koushik-Katkam/schemasense"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/obsidian/schemasense.svg"><source media="(prefers-color-scheme: light)" srcset="assets/paper/schemasense.svg"><img src="assets/obsidian/schemasense.svg" width="100%" alt="SchemaSense, 12 LangGraph agent states: multi-cloud schema intelligence with Python AST and Rust PyO3 SQLGuard."></picture></a>
+<a href="https://github.com/Koushik-Katkam/Vyshuuu-Unified-Women-Safety-Action-Platform"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/obsidian/resq.svg"><source media="(prefers-color-scheme: light)" srcset="assets/paper/resq.svg"><img src="assets/obsidian/resq.svg" width="100%" alt="ResQ, 293 passing tests: privacy-first safety, solar route context and AES-256-GCM SQLite vault, co-authored with Vyshnavi Nagavelli."></picture></a>
+<a href="https://github.com/Koushik-Katkam/guardai"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/obsidian/guardai.svg"><source media="(prefers-color-scheme: light)" srcset="assets/paper/guardai.svg"><img src="assets/obsidian/guardai.svg" width="100%" alt="GuardAI, 80 Vitest tests: real-time URL threat intelligence, TLS/DNS inspection and pinned-IP SSRF defense."></picture></a>
+<a href="https://github.com/Koushik-Katkam/Walkscope"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/obsidian/walkscope.svg"><source media="(prefers-color-scheme: light)" srcset="assets/paper/walkscope.svg"><img src="assets/obsidian/walkscope.svg" width="100%" alt="Walkscope, 253 passing tests: transparent Route Context Coverage with OSM hours and zero external telemetry."></picture></a>
+<a href="https://github.com/Koushik-Katkam/cyclonesense"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/obsidian/cyclonesense.svg"><source media="(prefers-color-scheme: light)" srcset="assets/paper/cyclonesense.svg"><img src="assets/obsidian/cyclonesense.svg" width="100%" alt="CycloneSense, 84 backend tests: NetCDF4/HDF5 storm telemetry research prototype with Grad-CAM and Rust PyO3 core."></picture></a>
 
-My work emphasizes explicit validation boundaries, mathematical invariant guarantees, data provenance, and transparent reporting of prototype constraints.
+### Interactive Telemetry Preview
 
-- **Evidence over assumptions:** Explicit validation, traceable data, and honest reporting of model boundaries.
-- **Security by design:** Least privilege, fail-closed authorization, input validation, and secure defaults.
-- **Privacy by design:** Local-first storage, minimized data retention, and zero third-party telemetry.
-- **Engineering discipline:** Automated testing, reproducible benchmarks, CI/CD, and documented architecture.
+<a href="https://koushik-katkam.github.io">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/media/telemetry-globe-dark.webp">
+  <source media="(prefers-color-scheme: light)" srcset="assets/media/telemetry-globe-light.webp">
+  <img src="assets/media/telemetry-globe-dark.webp" width="100%" alt="30 FPS animated WebP telemetry globe pre-rendered via headless Playwright for GitHub Dark and Light modes.">
+</picture>
+</a>
+
+---
+
+## Systems Architecture
+
+```mermaid
+flowchart LR
+    KUCET["Koushik Katkam · KUCET"] --> Core["Python 3.12 · Rust PyO3 · TypeScript · Go"]
+    Core --> AI["Applied AI & Data Governance<br/>SchemaSense · K2 FRS · NoticeSync · CycloneSense"]
+    Core --> SEC["Security & Privacy Navigation<br/>GuardAI · ResQ · Walkscope · StreetSense"]
+    Core --> APP["Mobile, Web & Edge<br/>BuildMart · KinexMed · HealX · VYSHUUU"]
+    Core --> OSS["Upstream Open Source<br/>FOSSASIA (CodeHeat) · agentic-awesome-skills"]
+```
 
 ---
 
 ## Open-Source Contributions
+
+<a href="https://github.com/sickn33/agentic-awesome-skills/pulls?q=is%3Apr+author%3AKoushik-Katkam"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/obsidian/opensource.svg"><source media="(prefers-color-scheme: light)" srcset="assets/paper/opensource.svg"><img src="assets/obsidian/opensource.svg" width="100%" alt="Open source: 27 merged PRs (29 skills and 5 fixes) in agentic-awesome-skills and active PRs in FOSSASIA."></picture></a>
+<a href="https://koushik-katkam.github.io"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/obsidian/now.svg"><source media="(prefers-color-scheme: light)" srcset="assets/paper/now.svg"><img src="assets/obsidian/now.svg" width="100%" alt="Now: B.Tech Data Science student at KUCET, FOSSASIA organization member and CodeHeat contributor."></picture></a>
 
 ### [FOSSASIA](https://github.com/fossasia) (Organization Member & CodeHeat Team)
 Active pull requests under review (3 open):
@@ -33,13 +68,14 @@ Active pull requests under review (3 open):
 - [`fossasia/voxbento#1463`](https://github.com/fossasia/voxbento/pull/1463) *(Open)* — Restart transcription worker when rejoining live after portal restart (`booth`).
 - [`fossasia/badgemagic-go#6`](https://github.com/fossasia/badgemagic-go/pull/6) *(Open)* — Sample `SetImage` pixels relative to `bounds.Min` (`Go`).
 
-### [sickn33/agentic-awesome-skills](https://github.com/sickn33/agentic-awesome-skills) (26 Merged PRs — 24 Original Merged Skills, 5 Corrections)
+### [sickn33/agentic-awesome-skills](https://github.com/sickn33/agentic-awesome-skills) (27 Merged PRs — 29 Original Merged Skills, 5 Corrections; 9 Open PRs)
 
 **Original UI/UX Skills (2 merged):**
 - [`#2420`](https://github.com/sickn33/agentic-awesome-skills/pull/2420) — `cinematic-ui-ux`: GSAP, Lenis, canvas experiences, kinetic typography, and motion accessibility.
 - [`#2421`](https://github.com/sickn33/agentic-awesome-skills/pull/2421) — `codebase-aware-ui-prompts`: architecture-preserving UI prompting and design-system inheritance.
 
-**Technical Audit & Verification Skills (22 merged across 6 domains):**
+**Technical Audit & Verification Skills (27 merged across 7 domains):**
+- **HTTP Conditional Requests & Cache Integrity (5, [`#2782`](https://github.com/sickn33/agentic-awesome-skills/pull/2782)):** `http-precondition-order-testing`, `http-vary-variant-selection-testing`, `http-304-cache-freshening-testing`, `http-cache-age-calculation-audit`, and `http-content-digest-verification`.
 - **Git Source-Release Integrity (4, [`#2707`](https://github.com/sickn33/agentic-awesome-skills/pull/2707)):** `git-tree-path-portability-audit`, `zip-filename-encoding-audit`, `git-submodule-release-archive-coverage`, and `git-lfs-pointer-payload-audit`.
 - **Data, Geospatial & Scientific Formats (5):** [NetCDF CF-time (`#2688`)](https://github.com/sickn33/agentic-awesome-skills/pull/2688), [GeoParquet metadata (`#2687`)](https://github.com/sickn33/agentic-awesome-skills/pull/2687), [STAC catalog validation (`#2668`)](https://github.com/sickn33/agentic-awesome-skills/pull/2668), [Iceberg snapshot review (`#2669`)](https://github.com/sickn33/agentic-awesome-skills/pull/2669), and [Avro schema evolution (`#2674`)](https://github.com/sickn33/agentic-awesome-skills/pull/2674).
 - **AI, ML & WebAssembly Runtimes (2):** [ONNX opset compatibility (`#2689`)](https://github.com/sickn33/agentic-awesome-skills/pull/2689) and [WebAssembly WIT (`#2690`)](https://github.com/sickn33/agentic-awesome-skills/pull/2690).
@@ -50,12 +86,12 @@ Active pull requests under review (3 open):
 **Existing Skill Corrections (5 merged):**
 - TypeScript overlapping-key safety ([`#2646`](https://github.com/sickn33/agentic-awesome-skills/pull/2646)), Bash worker exit status ([`#2647`](https://github.com/sickn33/agentic-awesome-skills/pull/2647)), and YAML/Terraform/Azure/shell syntax fixes ([`#2418`](https://github.com/sickn33/agentic-awesome-skills/pull/2418), [`#2419`](https://github.com/sickn33/agentic-awesome-skills/pull/2419), [`#2422`](https://github.com/sickn33/agentic-awesome-skills/pull/2422)).
 
-**Remaining Verification Wave (28 prepared skills across B02–B10, staged on fork):**
-- Coordinated via [Discussion `#2708`](https://github.com/sickn33/agentic-awesome-skills/discussions/2708): following the merge of the 4-skill pilot (`#2707`), the remaining 28 verification skills remain preserved across nine branches (`B02`–`B10`) on [the contributor fork](https://github.com/Koushik-Katkam/agentic-awesome-skills) for sequential submission *(not yet opened upstream or counted as merged)*.
+**Open Pull Requests & Ongoing Wave (9 open PRs, 33 skills — not counted as merged):**
+- Coordinated via [Discussion `#2708`](https://github.com/sickn33/agentic-awesome-skills/discussions/2708) alongside [fork branches](https://github.com/Koushik-Katkam/agentic-awesome-skills): [Media timeline & HLS subtitles (`#2833`)](https://github.com/sickn33/agentic-awesome-skills/pull/2833), [Unicode grapheme & IME (`#2834`)](https://github.com/sickn33/agentic-awesome-skills/pull/2834), [Kubernetes node maintenance (`#2835`)](https://github.com/sickn33/agentic-awesome-skills/pull/2835), [Upload offset & S3 multipart (`#2836`)](https://github.com/sickn33/agentic-awesome-skills/pull/2836), [Android split APK & App Links (`#2837`)](https://github.com/sickn33/agentic-awesome-skills/pull/2837), [Native library packaging & ABI (`#2838`)](https://github.com/sickn33/agentic-awesome-skills/pull/2838), [AsyncAPI v3 & MQTT 5 (`#2839`)](https://github.com/sickn33/agentic-awesome-skills/pull/2839), [CSVW & SHACL Core (`#2840`)](https://github.com/sickn33/agentic-awesome-skills/pull/2840), and [glTF 2.0 & GLB release verification (`#2841`)](https://github.com/sickn33/agentic-awesome-skills/pull/2841).
 
 ---
 
-## Featured Projects
+## Featured Projects & Disclosures
 
 ### [K² — Classroom Attendance Proposal System](https://github.com/Koushik-Katkam/K-Squared-Face-Recognition-Attendance-System)
 **Institutional classroom-photo attendance proposal system for Kakatiya University College of Engineering & Technology (KUCET)**
@@ -187,6 +223,7 @@ Active pull requests under review (3 open):
 
 ## Connect
 
+- **Interactive Portfolio:** [koushik-katkam.github.io](https://koushik-katkam.github.io)
 - **GitHub:** [Koushik-Katkam](https://github.com/Koushik-Katkam)
 - **LinkedIn:** [Koushik Katkam](https://linkedin.com/in/koushik-katkam)
 - **Hugging Face:** [Koushik-Katkam](https://huggingface.co/Koushik-Katkam)
@@ -197,3 +234,7 @@ Active pull requests under review (3 open):
 - **ORCID:** [0009-0000-8084-557X](https://orcid.org/0009-0000-8084-557X)
 - **Instagram:** [koushik_katkam](https://www.instagram.com/koushik_katkam)
 - **Email:** [koushikkatkam@gmail.com](mailto:koushikkatkam@gmail.com)
+
+---
+
+<sub>Dual-theme SVGs generated by <code>scripts/build-svgs.mjs</code>, 30 FPS WebP rendered by <code>scripts/render-webp.py</code>, telemetry synced by <code>scripts/sync-telemetry.mjs</code>, verified on CI by <code>scripts/verify-readme.mjs</code>.</sub>
