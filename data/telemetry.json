@@ -1,7 +1,7 @@
 {
   "username": "Koushik-Katkam",
   "portfolioUrl": "https://koushik-katkam.github.io",
-  "updatedAt": "2026-12-06T19:56:29Z",
+  "updatedAt": "2026-12-08T01:25:34Z",
   "publicRepos": 19,
   "opensource": {
     "fossasiaMember": true,
@@ -9,13 +9,13 @@
     "fossasiaOpenPrs": 3,
     "fossasiaMergedPrs": 0,
     "skillsRepo": "sickn33/agentic-awesome-skills",
-    "skillsMergedPrs": 30,
+    "skillsMergedPrs": 31,
     "skillsMergedCount": 29,
     "skillsCorrectionsCount": 5,
-    "skillsOpenPrs": 5,
+    "skillsOpenPrs": 0,
     "skillsOpenCount": 33,
-    "totalMergedUpstreamPrs": 30,
-    "totalOpenUpstreamPrs": 8
+    "totalMergedUpstreamPrs": 31,
+    "totalOpenUpstreamPrs": 3
   },
   "projects": {
     "k2BackendTests": 289,
