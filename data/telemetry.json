@@ -1,7 +1,7 @@
 {
   "username": "Koushik-Katkam",
   "portfolioUrl": "https://koushik-katkam.github.io",
-  "updatedAt": "2026-12-08T23:11:57Z",
+  "updatedAt": "2026-12-09T09:59:50Z",
   "publicRepos": 18,
   "opensource": {
     "fossasiaMember": true,
@@ -12,10 +12,10 @@
     "skillsMergedPrs": 31,
     "skillsMergedCount": 29,
     "skillsCorrectionsCount": 5,
-    "skillsOpenPrs": 4,
+    "skillsOpenPrs": 0,
     "skillsOpenCount": 33,
     "totalMergedUpstreamPrs": 31,
-    "totalOpenUpstreamPrs": 7
+    "totalOpenUpstreamPrs": 3
   },
   "projects": {
     "k2BackendTests": 289,
