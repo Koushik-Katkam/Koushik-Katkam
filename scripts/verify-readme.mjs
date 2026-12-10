@@ -1,5 +1,6 @@
 // Validates README.md integrity: zero emojis, valid <picture> dark/light asset pairs,
-// valid SVG XML + aria-labels, valid WebP media files, and zero legacy username references.
+// balanced HTML <table>/<td...> tags, live activity markers, valid SVG XML + aria-labels,
+// valid WebP media files, and zero legacy username references.
 import { readFileSync, existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -19,7 +20,25 @@ if (/github\.com\/KatkamKoushik/i.test(readme)) {
   errors.push("Found legacy github.com/KatkamKoushik URL in README.md");
 }
 
-// 3. Collect all local asset references from src="..." and srcset="..."
+// 3. Verify balanced HTML tags and activity section markers
+for (const [openRe, closeRe, name] of [
+  [/<table\b/g, /<\/table>/g, "table"],
+  [/<tr\b/g, /<\/tr>/g, "tr"],
+  [/<td\b/g, /<\/td>/g, "td"],
+]) {
+  const opens = (readme.match(openRe) || []).length;
+  const closes = (readme.match(closeRe) || []).length;
+  if (opens !== closes) {
+    errors.push(`Unbalanced <${name}> tags: ${opens} open vs ${closes} close`);
+  }
+}
+const startCount = (readme.match(/<!--START_SECTION:activity-->/g) || []).length;
+const endCount = (readme.match(/<!--END_SECTION:activity-->/g) || []).length;
+if (startCount !== 1 || endCount !== 1) {
+  errors.push(`Expected exactly 1 activity marker pair, found start=${startCount}, end=${endCount}`);
+}
+
+// 4. Collect all local asset references from src="..." and srcset="..."
 const assetRefs = new Set([
   ...[...readme.matchAll(/src="(assets\/[^"]+)"/g)].map((m) => m[1]),
   ...[...readme.matchAll(/srcset="(assets\/[^"]+)"/g)].map((m) => m[1]),
@@ -51,7 +70,7 @@ for (const rel of assetRefs) {
   }
 }
 
-// 4. Verify all Markdown & HTML links
+// 5. Verify all Markdown & HTML links
 for (const m of readme.matchAll(/\[([^\]]+)\]\(([^)]*)\)/g)) {
   const url = m[2];
   if (!url || /\s/.test(url)) {
@@ -70,4 +89,4 @@ if (errors.length > 0) {
   process.exit(1);
 }
 
-console.log(`Verified README.md cleanly (${assetRefs.size} assets across dual themes/media, 0 emojis, 0 broken links).`);
+console.log(`Verified README.md cleanly (${assetRefs.size} assets across dual themes/media, balanced HTML grids, 0 emojis, 0 broken links).`);

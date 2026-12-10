@@ -1,7 +1,7 @@
 {
   "username": "Koushik-Katkam",
   "portfolioUrl": "https://koushik-katkam.github.io",
-  "updatedAt": "2026-12-09T09:59:50Z",
+  "updatedAt": "2026-12-10T14:22:53Z",
   "publicRepos": 18,
   "opensource": {
     "fossasiaMember": true,
@@ -9,12 +9,13 @@
     "fossasiaOpenPrs": 3,
     "fossasiaMergedPrs": 0,
     "skillsRepo": "sickn33/agentic-awesome-skills",
-    "skillsMergedPrs": 31,
-    "skillsMergedCount": 29,
-    "skillsCorrectionsCount": 5,
+    "skillsDirectMergedPrs": 31,
+    "skillsConsolidatedMergedPrs": 10,
+    "skillsMergedPrs": 41,
+    "skillsMergedCount": 102,
+    "skillsCorrectionsCount": 6,
     "skillsOpenPrs": 0,
-    "skillsOpenCount": 33,
-    "totalMergedUpstreamPrs": 31,
+    "totalMergedUpstreamPrs": 41,
     "totalOpenUpstreamPrs": 3
   },
   "projects": {
@@ -24,5 +25,47 @@
     "guardaiVitest": 80,
     "walkscopeTests": 253,
     "cyclonesenseTests": 84
-  }
+  },
+  "recentActivity": [
+    {
+      "repo": "sickn33/agentic-awesome-skills",
+      "number": 2936,
+      "state": "consolidated",
+      "title": "feat(skills): add 10-skill BagIt and OCFL preservation handoff bundle",
+      "url": "https://github.com/sickn33/agentic-awesome-skills/pull/2936",
+      "date": "2026-12-09"
+    },
+    {
+      "repo": "sickn33/agentic-awesome-skills",
+      "number": 2935,
+      "state": "consolidated",
+      "title": "feat(skills): add 10-skill Linux desktop and Flatpak verification bundle",
+      "url": "https://github.com/sickn33/agentic-awesome-skills/pull/2935",
+      "date": "2026-12-09"
+    },
+    {
+      "repo": "sickn33/agentic-awesome-skills",
+      "number": 2934,
+      "state": "consolidated",
+      "title": "feat(skills): add 10-skill GeoPackage 1.4.0 offline map verification bundle",
+      "url": "https://github.com/sickn33/agentic-awesome-skills/pull/2934",
+      "date": "2026-12-09"
+    },
+    {
+      "repo": "sickn33/agentic-awesome-skills",
+      "number": 2933,
+      "state": "consolidated",
+      "title": "feat(skills): add 10-skill OpenType variable font verification bundle",
+      "url": "https://github.com/sickn33/agentic-awesome-skills/pull/2933",
+      "date": "2026-12-09"
+    },
+    {
+      "repo": "fossasia/voxbento",
+      "number": 1463,
+      "state": "open",
+      "title": "fix(booth): restart transcription worker when rejoining live after portal restart (#1453)",
+      "url": "https://github.com/fossasia/voxbento/pull/1463",
+      "date": "2026-12-05"
+    }
+  ]
 }

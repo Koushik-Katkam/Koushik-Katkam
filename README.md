@@ -19,18 +19,26 @@
 </p>
 
 > [!NOTE]
-> Telemetry numbers are tracked in `data/telemetry.json` and synced every 12 hours via self-hosted GitHub Actions without third-party stat proxies. Explore live interactive demos at [koushik-katkam.github.io](https://koushik-katkam.github.io).
+> Telemetry metrics and the live activity feed below are synced every 12 hours via self-hosted GitHub Actions (`data/telemetry.json`) without third-party stat proxies. Explore interactive demos at [koushik-katkam.github.io](https://koushik-katkam.github.io).
 
 ---
 
 ## Things I Built
 
-<a href="https://github.com/Koushik-Katkam/K-Squared-Face-Recognition-Attendance-System"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/obsidian/k2-frs.svg"><source media="(prefers-color-scheme: light)" srcset="assets/paper/k2-frs.svg"><img src="assets/obsidian/k2-frs.svg" width="100%" alt="K² Classroom Attendance System, 289 backend tests passing: institutional YuNet and SFace proposal pipeline for KUCET."></picture></a>
-<a href="https://github.com/Koushik-Katkam/schemasense"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/obsidian/schemasense.svg"><source media="(prefers-color-scheme: light)" srcset="assets/paper/schemasense.svg"><img src="assets/obsidian/schemasense.svg" width="100%" alt="SchemaSense, 12 LangGraph agent states: multi-cloud schema intelligence with Python AST and Rust PyO3 SQLGuard."></picture></a>
-<a href="https://github.com/Koushik-Katkam/Vyshuuu-Unified-Women-Safety-Action-Platform"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/obsidian/resq.svg"><source media="(prefers-color-scheme: light)" srcset="assets/paper/resq.svg"><img src="assets/obsidian/resq.svg" width="100%" alt="ResQ, 293 passing tests: privacy-first safety, solar route context and AES-256-GCM SQLite vault, co-authored with Vyshnavi Nagavelli."></picture></a>
-<a href="https://github.com/Koushik-Katkam/guardai"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/obsidian/guardai.svg"><source media="(prefers-color-scheme: light)" srcset="assets/paper/guardai.svg"><img src="assets/obsidian/guardai.svg" width="100%" alt="GuardAI, 80 Vitest tests: real-time URL threat intelligence, TLS/DNS inspection and pinned-IP SSRF defense."></picture></a>
-<a href="https://github.com/Koushik-Katkam/Walkscope"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/obsidian/walkscope.svg"><source media="(prefers-color-scheme: light)" srcset="assets/paper/walkscope.svg"><img src="assets/obsidian/walkscope.svg" width="100%" alt="Walkscope, 253 passing tests: transparent Route Context Coverage with OSM hours and zero external telemetry."></picture></a>
-<a href="https://github.com/Koushik-Katkam/cyclonesense"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/obsidian/cyclonesense.svg"><source media="(prefers-color-scheme: light)" srcset="assets/paper/cyclonesense.svg"><img src="assets/obsidian/cyclonesense.svg" width="100%" alt="CycloneSense, 84 backend tests: NetCDF4/HDF5 storm telemetry research prototype with Grad-CAM and Rust PyO3 core."></picture></a>
+<table>
+  <tr>
+    <td width="50%"><a href="https://github.com/Koushik-Katkam/K-Squared-Face-Recognition-Attendance-System"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/obsidian/k2-frs.svg"><source media="(prefers-color-scheme: light)" srcset="assets/paper/k2-frs.svg"><img src="assets/obsidian/k2-frs.svg" width="100%" alt="K² Classroom Attendance System, 289 backend tests passing."></picture></a></td>
+    <td width="50%"><a href="https://github.com/Koushik-Katkam/schemasense"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/obsidian/schemasense.svg"><source media="(prefers-color-scheme: light)" srcset="assets/paper/schemasense.svg"><img src="assets/obsidian/schemasense.svg" width="100%" alt="SchemaSense, 12 LangGraph agent states and PyO3 Rust SQLGuard."></picture></a></td>
+  </tr>
+  <tr>
+    <td width="50%"><a href="https://github.com/Koushik-Katkam/Vyshuuu-Unified-Women-Safety-Action-Platform"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/obsidian/resq.svg"><source media="(prefers-color-scheme: light)" srcset="assets/paper/resq.svg"><img src="assets/obsidian/resq.svg" width="100%" alt="ResQ, 293 passing tests, co-authored with Vyshnavi Nagavelli."></picture></a></td>
+    <td width="50%"><a href="https://github.com/Koushik-Katkam/guardai"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/obsidian/guardai.svg"><source media="(prefers-color-scheme: light)" srcset="assets/paper/guardai.svg"><img src="assets/obsidian/guardai.svg" width="100%" alt="GuardAI URL Threat Intelligence, 80 Vitest tests."></picture></a></td>
+  </tr>
+  <tr>
+    <td width="50%"><a href="https://github.com/Koushik-Katkam/Walkscope"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/obsidian/walkscope.svg"><source media="(prefers-color-scheme: light)" srcset="assets/paper/walkscope.svg"><img src="assets/obsidian/walkscope.svg" width="100%" alt="Walkscope Geospatial Pedestrian Companion, 253 passing tests."></picture></a></td>
+    <td width="50%"><a href="https://github.com/Koushik-Katkam/cyclonesense"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/obsidian/cyclonesense.svg"><source media="(prefers-color-scheme: light)" srcset="assets/paper/cyclonesense.svg"><img src="assets/obsidian/cyclonesense.svg" width="100%" alt="CycloneSense Tropical Cyclone Research Prototype, 84 backend tests."></picture></a></td>
+  </tr>
+</table>
 
 ### Interactive Telemetry Preview
 
@@ -59,8 +67,23 @@ flowchart LR
 
 ## Open-Source Contributions
 
-<a href="https://github.com/sickn33/agentic-awesome-skills/pulls?q=is%3Apr+author%3AKoushik-Katkam"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/obsidian/opensource.svg"><source media="(prefers-color-scheme: light)" srcset="assets/paper/opensource.svg"><img src="assets/obsidian/opensource.svg" width="100%" alt="Open source: 27 merged PRs (29 skills and 5 fixes) in agentic-awesome-skills and active PRs in FOSSASIA."></picture></a>
-<a href="https://koushik-katkam.github.io"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/obsidian/now.svg"><source media="(prefers-color-scheme: light)" srcset="assets/paper/now.svg"><img src="assets/obsidian/now.svg" width="100%" alt="Now: B.Tech Data Science student at KUCET, FOSSASIA organization member and CodeHeat contributor."></picture></a>
+<table>
+  <tr>
+    <td width="50%"><a href="https://github.com/sickn33/agentic-awesome-skills/pulls?q=is%3Apr+author%3AKoushik-Katkam"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/obsidian/opensource.svg"><source media="(prefers-color-scheme: light)" srcset="assets/paper/opensource.svg"><img src="assets/obsidian/opensource.svg" width="100%" alt="Open source: 41 landed upstream PRs (31 direct, 10 consolidated) and 3 open FOSSASIA PRs."></picture></a></td>
+    <td width="50%"><a href="https://koushik-katkam.github.io"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/obsidian/now.svg"><source media="(prefers-color-scheme: light)" srcset="assets/paper/now.svg"><img src="assets/obsidian/now.svg" width="100%" alt="Now: B.Tech Data Science student at KUCET, FOSSASIA organization member and CodeHeat contributor."></picture></a></td>
+  </tr>
+</table>
+
+### Latest Upstream Activity
+
+<!--START_SECTION:activity-->
+- **[Consolidated]** [sickn33/agentic-awesome-skills#2936](https://github.com/sickn33/agentic-awesome-skills/pull/2936) (2026-12-09) — feat(skills): add 10-skill BagIt and OCFL preservation handoff bundle
+- **[Consolidated]** [sickn33/agentic-awesome-skills#2935](https://github.com/sickn33/agentic-awesome-skills/pull/2935) (2026-12-09) — feat(skills): add 10-skill Linux desktop and Flatpak verification bundle
+- **[Consolidated]** [sickn33/agentic-awesome-skills#2934](https://github.com/sickn33/agentic-awesome-skills/pull/2934) (2026-12-09) — feat(skills): add 10-skill GeoPackage 1.4.0 offline map verification bundle
+- **[Consolidated]** [sickn33/agentic-awesome-skills#2933](https://github.com/sickn33/agentic-awesome-skills/pull/2933) (2026-12-09) — feat(skills): add 10-skill OpenType variable font verification bundle
+- **[Open]** [fossasia/voxbento#1463](https://github.com/fossasia/voxbento/pull/1463) (2026-12-05) — fix(booth): restart transcription worker when rejoining live after portal restart (#1453)
+- <sub>Synced from GitHub API on 2026-12-10.</sub>
+<!--END_SECTION:activity-->
 
 ### [FOSSASIA](https://github.com/fossasia) (Organization Member & CodeHeat Team)
 Active pull requests under review (3 open):
@@ -68,13 +91,20 @@ Active pull requests under review (3 open):
 - [`fossasia/voxbento#1463`](https://github.com/fossasia/voxbento/pull/1463) *(Open)* — Restart transcription worker when rejoining live after portal restart (`booth`).
 - [`fossasia/badgemagic-go#6`](https://github.com/fossasia/badgemagic-go/pull/6) *(Open)* — Sample `SetImage` pixels relative to `bounds.Min` (`Go`).
 
-### [sickn33/agentic-awesome-skills](https://github.com/sickn33/agentic-awesome-skills) (27 Merged PRs — 29 Original Merged Skills, 5 Corrections; 9 Open PRs)
+### [sickn33/agentic-awesome-skills](https://github.com/sickn33/agentic-awesome-skills) (41 Landed PRs: 31 Direct + 10 Consolidated — 102 Original Merged Skills, 6 Corrections)
 
 **Original UI/UX Skills (2 merged):**
 - [`#2420`](https://github.com/sickn33/agentic-awesome-skills/pull/2420) — `cinematic-ui-ux`: GSAP, Lenis, canvas experiences, kinetic typography, and motion accessibility.
 - [`#2421`](https://github.com/sickn33/agentic-awesome-skills/pull/2421) — `codebase-aware-ui-prompts`: architecture-preserving UI prompting and design-system inheritance.
 
-**Technical Audit & Verification Skills (27 merged across 7 domains):**
+**Consolidated Verification Bundles (64 merged across `#2873` & `#2972`, `Co-authored-by` preserved):**
+- **Release & Preservation Suites via [`#2972`](https://github.com/sickn33/agentic-awesome-skills/pull/2972) (40 skills, Dec 9):** [OpenType variable fonts (10, `#2933`)](https://github.com/sickn33/agentic-awesome-skills/pull/2933), [GeoPackage 1.4.0 offline maps (10, `#2934`)](https://github.com/sickn33/agentic-awesome-skills/pull/2934), [Linux desktop & Flatpak (10, `#2935`)](https://github.com/sickn33/agentic-awesome-skills/pull/2935), and [BagIt & OCFL digital preservation (10, `#2936`)](https://github.com/sickn33/agentic-awesome-skills/pull/2936) *(resubmitted after addressing `#2883`–`#2886` review findings)*.
+- **3D Assets, Mobile, Packaging & Protocol Suites via [`#2873`](https://github.com/sickn33/agentic-awesome-skills/pull/2873) (24 skills, Dec 6):** [glTF 2.0 & GLB release verification (10, `#2841`)](https://github.com/sickn33/agentic-awesome-skills/pull/2841), [native library packaging & ABI layout (4, `#2838`)](https://github.com/sickn33/agentic-awesome-skills/pull/2838), [upload offset recovery & S3 multipart (3, `#2836`)](https://github.com/sickn33/agentic-awesome-skills/pull/2836), [Android split APK & App Links (3, `#2837`)](https://github.com/sickn33/agentic-awesome-skills/pull/2837), [AsyncAPI v3 & MQTT 5 recovery (2, `#2839`)](https://github.com/sickn33/agentic-awesome-skills/pull/2839), and [CSVW contract & SHACL Core regression (2, `#2840`)](https://github.com/sickn33/agentic-awesome-skills/pull/2840).
+
+**Directly Merged Audit & Verification Skills (36 merged across 10 domains):**
+- **Kubernetes Node Maintenance (3, [`#2835`](https://github.com/sickn33/agentic-awesome-skills/pull/2835)):** `kubernetes-endpointslice-readiness-audit`, `kubernetes-node-drain-inventory-review`, and `kubernetes-pdb-eviction-feasibility-review`.
+- **Unicode & Localized Input (3, [`#2834`](https://github.com/sickn33/agentic-awesome-skills/pull/2834)):** `ime-composition-form-testing`, `unicode-grapheme-limit-testing`, and `messageformat2-variable-contract-testing`.
+- **Media Timeline & HLS Subtitles (3, [`#2833`](https://github.com/sickn33/agentic-awesome-skills/pull/2833)):** `opentimelineio-edit-range-audit`, `hls-subtitle-rendition-group-audit`, and `hls-webvtt-timestamp-mapping-testing`.
 - **HTTP Conditional Requests & Cache Integrity (5, [`#2782`](https://github.com/sickn33/agentic-awesome-skills/pull/2782)):** `http-precondition-order-testing`, `http-vary-variant-selection-testing`, `http-304-cache-freshening-testing`, `http-cache-age-calculation-audit`, and `http-content-digest-verification`.
 - **Git Source-Release Integrity (4, [`#2707`](https://github.com/sickn33/agentic-awesome-skills/pull/2707)):** `git-tree-path-portability-audit`, `zip-filename-encoding-audit`, `git-submodule-release-archive-coverage`, and `git-lfs-pointer-payload-audit`.
 - **Data, Geospatial & Scientific Formats (5):** [NetCDF CF-time (`#2688`)](https://github.com/sickn33/agentic-awesome-skills/pull/2688), [GeoParquet metadata (`#2687`)](https://github.com/sickn33/agentic-awesome-skills/pull/2687), [STAC catalog validation (`#2668`)](https://github.com/sickn33/agentic-awesome-skills/pull/2668), [Iceberg snapshot review (`#2669`)](https://github.com/sickn33/agentic-awesome-skills/pull/2669), and [Avro schema evolution (`#2674`)](https://github.com/sickn33/agentic-awesome-skills/pull/2674).
@@ -83,11 +113,9 @@ Active pull requests under review (3 open):
 - **Web Protocols, Calendars & Packaging (4):** [SSE reconnect replay (`#2672`)](https://github.com/sickn33/agentic-awesome-skills/pull/2672), [HTTP range responses (`#2683`)](https://github.com/sickn33/agentic-awesome-skills/pull/2683), [iCalendar recurrence (`#2673`)](https://github.com/sickn33/agentic-awesome-skills/pull/2673), and [npm package exports (`#2667`)](https://github.com/sickn33/agentic-awesome-skills/pull/2667).
 - **Accessibility, Design Systems & Motion Assets (3):** [EPUB accessibility (`#2692`)](https://github.com/sickn33/agentic-awesome-skills/pull/2692), [design-token aliases (`#2691`)](https://github.com/sickn33/agentic-awesome-skills/pull/2691), and [dotLottie bundles (`#2693`)](https://github.com/sickn33/agentic-awesome-skills/pull/2693).
 
-**Existing Skill Corrections (5 merged):**
-- TypeScript overlapping-key safety ([`#2646`](https://github.com/sickn33/agentic-awesome-skills/pull/2646)), Bash worker exit status ([`#2647`](https://github.com/sickn33/agentic-awesome-skills/pull/2647)), and YAML/Terraform/Azure/shell syntax fixes ([`#2418`](https://github.com/sickn33/agentic-awesome-skills/pull/2418), [`#2419`](https://github.com/sickn33/agentic-awesome-skills/pull/2419), [`#2422`](https://github.com/sickn33/agentic-awesome-skills/pull/2422)).
-
-**Open Pull Requests & Ongoing Wave (9 open PRs, 33 skills — not counted as merged):**
-- Coordinated via [Discussion `#2708`](https://github.com/sickn33/agentic-awesome-skills/discussions/2708) alongside [fork branches](https://github.com/Koushik-Katkam/agentic-awesome-skills): [Media timeline & HLS subtitles (`#2833`)](https://github.com/sickn33/agentic-awesome-skills/pull/2833), [Unicode grapheme & IME (`#2834`)](https://github.com/sickn33/agentic-awesome-skills/pull/2834), [Kubernetes node maintenance (`#2835`)](https://github.com/sickn33/agentic-awesome-skills/pull/2835), [Upload offset & S3 multipart (`#2836`)](https://github.com/sickn33/agentic-awesome-skills/pull/2836), [Android split APK & App Links (`#2837`)](https://github.com/sickn33/agentic-awesome-skills/pull/2837), [Native library packaging & ABI (`#2838`)](https://github.com/sickn33/agentic-awesome-skills/pull/2838), [AsyncAPI v3 & MQTT 5 (`#2839`)](https://github.com/sickn33/agentic-awesome-skills/pull/2839), [CSVW & SHACL Core (`#2840`)](https://github.com/sickn33/agentic-awesome-skills/pull/2840), and [glTF 2.0 & GLB release verification (`#2841`)](https://github.com/sickn33/agentic-awesome-skills/pull/2841).
+**Existing Skill Corrections (6 merged):**
+- [`typescript-expert` triggers (`#2887`)](https://github.com/sickn33/agentic-awesome-skills/pull/2887), TypeScript overlapping-key safety ([`#2646`](https://github.com/sickn33/agentic-awesome-skills/pull/2646)), Bash worker exit status ([`#2647`](https://github.com/sickn33/agentic-awesome-skills/pull/2647)), and YAML/Terraform/Azure/shell syntax fixes ([`#2418`](https://github.com/sickn33/agentic-awesome-skills/pull/2418), [`#2419`](https://github.com/sickn33/agentic-awesome-skills/pull/2419), [`#2422`](https://github.com/sickn33/agentic-awesome-skills/pull/2422)).
+- All 32 verification skills originally coordinated via [Discussion `#2708`](https://github.com/sickn33/agentic-awesome-skills/discussions/2708) (B01–B10) are now merged across `#2707`, `#2782`, `#2833–#2835`, and `#2873`.
 
 ---
 
@@ -97,10 +125,10 @@ Active pull requests under review (3 open):
 **Institutional classroom-photo attendance proposal system for Kakatiya University College of Engineering & Technology (KUCET)**
 - Replaces single-face biometric punch kiosks and paper attendance ledgers with an asynchronous, multi-face classroom sweep workflow where computer vision operates strictly as an evidence producer rather than an autonomous attendance authority.
 - Integrates physical camera sweep streaming, OpenCV YuNet face detection, and 5-landmark aligned SFace 128-D embeddings alongside ArcFace ResNet-50 embeddings (open-set threshold tau = 0.60) and reproducible K²-UFIN ONNX tooling.
-- **V9 Security, Privacy & Reliability Upgrades:** Consent-bound enrollment, ECDSA-signed class packs, AES-256-GCM encrypted backups and mobile drafts, timetable occurrence binding, idempotent attendance commits, durable event outbox, fenced inference leases, and server-issued HMAC-SHA256 receipts with zero raw facial image persistence.
+- **V9 Security, Auth & Reliability Upgrades:** Clerk staff auth and directory, Firebase student signup with dedicated role portals, consent-bound enrollment, ECDSA-signed class packs, AES-256-GCM encrypted backups and mobile drafts, timetable occurrence binding, idempotent attendance commits, durable event outbox, fenced inference leases, and server-issued HMAC-SHA256 receipts with zero raw facial image persistence.
 - **Verification & Scope:** 14 GitHub CI checks passing; local suites pass 289 backend tests, 16 Playwright browser tests, and 53 Flutter tests (15 additional backend tests require approved evaluation data or optional model artifacts; institution-wide MFA rollout and formal institutional release approval remain open).
 - **Release & Live App:** [FRS v7.1.0 on GitHub Releases](https://github.com/Koushik-Katkam/K-Squared-Face-Recognition-Attendance-System/releases/tag/v7.1.0) (includes downloadable Android APK asset) | [Admin Console](https://k-squared-face-recognition-attendan.vercel.app/) | [Official Technical Wiki](https://github.com/Koushik-Katkam/K-Squared-Face-Recognition-Attendance-System/wiki)
-- **Stack:** Python 3.12, FastAPI, Flutter, Next.js 15, PostgreSQL 16, OpenCV YuNet, SFace, ArcFace, ONNX Runtime, Docker Compose
+- **Stack:** Python 3.12, FastAPI, Flutter, Next.js 15, PostgreSQL 16, OpenCV YuNet, SFace, ArcFace, ONNX Runtime, Clerk, Firebase, Docker Compose
 
 ### [SchemaSense](https://github.com/Koushik-Katkam/schemasense)
 **AI-native database intelligence, governance, and multi-cloud schema analysis platform**
@@ -237,4 +265,4 @@ Active pull requests under review (3 open):
 
 ---
 
-<sub>Dual-theme SVGs generated by <code>scripts/build-svgs.mjs</code>, 30 FPS WebP rendered by <code>scripts/render-webp.py</code>, telemetry synced by <code>scripts/sync-telemetry.mjs</code>, verified on CI by <code>scripts/verify-readme.mjs</code>.</sub>
+<sub>Dual-theme bento SVGs generated by <code>scripts/build-svgs.mjs</code>, 30 FPS WebP rendered by <code>scripts/render-webp.py</code>, live activity &amp; telemetry synced by <code>scripts/sync-telemetry.mjs</code>, verified on CI by <code>scripts/verify-readme.mjs</code>.</sub>

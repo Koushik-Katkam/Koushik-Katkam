@@ -2,7 +2,7 @@ name: Verify Profile README & SVGs
 
 on:
   push:
-    branches: [main, readme]
+    branches: [main, "readme*", "telemetry-sync"]
   pull_request:
     branches: [main]
 

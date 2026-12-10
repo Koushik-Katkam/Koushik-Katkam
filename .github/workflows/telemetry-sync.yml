@@ -4,23 +4,61 @@ on:
   schedule:
     - cron: "0 */12 * * *"
   workflow_dispatch:
+    inputs:
+      target_branch:
+        description: "Non-main branch to update (defaults to current branch, or telemetry-sync when run on main)"
+        required: false
+        default: ""
+        type: string
 
 permissions:
   contents: write
+  pull-requests: write
 
 jobs:
   sync:
     runs-on: ubuntu-latest
     steps:
+      - name: Resolve checkout & target branch
+        id: branch
+        env:
+          INPUT_BRANCH: ${{ inputs.target_branch }}
+          CURRENT_REF: ${{ github.ref_name }}
+        run: |
+          if [ -n "$INPUT_BRANCH" ]; then
+            CHECKOUT_REF="$INPUT_BRANCH"
+          else
+            CHECKOUT_REF="$CURRENT_REF"
+          fi
+
+          # Never commit/push directly to main: route main runs onto telemetry-sync branch + PR
+          if [ "$CHECKOUT_REF" = "main" ]; then
+            TARGET_BRANCH="telemetry-sync"
+          else
+            TARGET_BRANCH="$CHECKOUT_REF"
+          fi
+          echo "checkout_ref=$CHECKOUT_REF" >> "$GITHUB_OUTPUT"
+          echo "target_branch=$TARGET_BRANCH" >> "$GITHUB_OUTPUT"
+
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.branch.outputs.checkout_ref }}
+          fetch-depth: 0
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: "22"
 
-      - name: Fetch live GitHub telemetry
+      - name: Prepare target branch
+        run: |
+          TARGET="${{ steps.branch.outputs.target_branch }}"
+          if [ "$TARGET" != "${{ steps.branch.outputs.checkout_ref }}" ]; then
+            git checkout -B "$TARGET"
+          fi
+
+      - name: Fetch live GitHub telemetry & activity feed
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: node scripts/sync-telemetry.mjs
@@ -31,14 +69,31 @@ jobs:
       - name: Verify README integrity
         run: node scripts/verify-readme.mjs
 
-      - name: Commit updated telemetry and SVGs if changed
+      - name: Push branch update and open PR if targeting main
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if git diff --quiet data/telemetry.json assets/; then
+          TARGET="${{ steps.branch.outputs.target_branch }}"
+          if git diff --quiet data/telemetry.json README.md assets/; then
             echo "No telemetry changes detected."
             exit 0
           fi
+
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/telemetry.json assets/obsidian assets/paper
+          git add data/telemetry.json README.md assets/obsidian assets/paper
           git commit -m "chore(telemetry): sync live GitHub PR and repo stats"
-          git push
+          git push --force-with-lease origin "HEAD:refs/heads/$TARGET"
+
+          if [ "$TARGET" = "telemetry-sync" ]; then
+            EXISTING_PR=$(gh pr list --head telemetry-sync --base main --state open --json number --jq '.[0].number')
+            if [ -z "$EXISTING_PR" ]; then
+              gh pr create \
+                --head telemetry-sync \
+                --base main \
+                --title 'chore(telemetry): sync live GitHub PR and activity stats' \
+                --body 'Automated live telemetry update from GitHub Actions (data/telemetry.json, dual-theme SVGs, and README.md activity feed).'
+            else
+              echo "Updated existing telemetry PR #$EXISTING_PR"
+            fi
+          fi

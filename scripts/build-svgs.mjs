@@ -1,5 +1,6 @@
 // Generates deterministic dual-theme SVGs (assets/obsidian/*.svg + assets/paper/*.svg)
-// driven by data/telemetry.json. Zero external dependencies.
+// driven by data/telemetry.json: full-width hero banner, 520x195 2-column bento cards,
+// and pill action buttons. Zero external dependencies.
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -187,155 +188,129 @@ function buildThemeAssets(themeName, C) {
     );
   }
 
-  function matrixArt(cols, rows, x0, y0, gap) {
-    const n = cols * rows;
-    const step = 3.6 / n;
+  // Compact corner artwork in bottom-right (x: 410..492, y: 144..174) for 520x195 bento cards
+  function miniMatrixArt() {
+    const cols = 7;
+    const rows = 2;
+    const step = 3.2 / (cols * rows);
     let out = "";
-    for (let i = 0; i < n; i++) {
-      const cx = x0 + (i % cols) * gap;
-      const cy = y0 + Math.floor(i / cols) * gap;
-      out += `<circle cx="${cx}" cy="${cy}" r="2.4" style="animation-delay:${(i * step).toFixed(2)}s"/>`;
+    for (let i = 0; i < cols * rows; i++) {
+      const cx = 420 + (i % cols) * 11;
+      const cy = 152 + Math.floor(i / cols) * 11;
+      out += `<circle cx="${cx}" cy="${cy}" r="2.1" style="animation-delay:${(i * step).toFixed(2)}s"/>`;
     }
     return `<g class="mx" fill="${C.edge}">${out}</g>`;
   }
-  const MATRIX_CSS = `.mx circle{animation:lit 3.6s linear infinite}@keyframes lit{0%{fill:${C.t}}14%,100%{fill:${C.edge}}}`;
+  const MATRIX_CSS = `.mx circle{animation:lit 3.2s linear infinite}@keyframes lit{0%{fill:${C.t}}16%,100%{fill:${C.edge}}}`;
 
-  function treeArt(uid) {
+  function miniTreeArt(uid) {
     const gid = `${themeName}-${uid}`;
-    const root = [556, 90];
-    const mids = [
-      [618, 48],
-      [618, 76],
-      [618, 104],
-      [618, 132],
-    ];
-    let edges = "";
-    let leaves = "";
-    mids.forEach(([mx, my]) => {
-      edges += `<path d="${curve(root[0], root[1], mx, my)}"/>`;
-      for (let j = 0; j < 4; j++) {
-        const ly = my - 9 + j * 6;
-        edges += `<path d="${curve(mx, my, 684, ly)}"/>`;
-        leaves += `<circle cx="684" cy="${ly}" r="1.6"/>`;
-      }
-    });
-    const route = [curve(root[0], root[1], 618, 76), curve(618, 76, 684, 73)];
+    const d1 = curve(410, 158, 448, 148);
+    const d2 = curve(410, 158, 448, 168);
+    const d3 = curve(448, 148, 488, 144);
+    const d4 = curve(448, 168, 488, 172);
     return (
-      `<g fill="none" stroke="${C.edge}">${edges}</g>` +
-      `<g fill="${C.m}">${leaves}</g>` +
-      mids.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3" fill="${C.bg}" stroke="${C.s}"/>`).join("") +
-      `<circle cx="${root[0]}" cy="${root[1]}" r="5" fill="${C.t}"/>` +
-      `<g filter="url(#blur-${gid})"><path class="p t0" pathLength="100" d="${route[0]}"/><path class="p t1" pathLength="100" d="${route[1]}"/></g>`
+      `<g fill="none" stroke="${C.edge}">${[d1, d2, d3, d4].map((d) => `<path d="${d}"/>`).join("")}</g>` +
+      `<g filter="url(#blur-${gid})"><path class="p t0" pathLength="100" d="${d1}"/><path class="p t1" pathLength="100" d="${d3}"/></g>` +
+      `<circle cx="410" cy="158" r="3.5" fill="${C.t}"/>` +
+      `<circle cx="448" cy="148" r="2.5" fill="${C.bg}" stroke="${C.s}"/>` +
+      `<circle cx="448" cy="168" r="2.5" fill="${C.bg}" stroke="${C.s}"/>` +
+      `<circle cx="488" cy="144" r="2" fill="${C.m}"/>` +
+      `<circle cx="488" cy="172" r="2" fill="${C.m}"/>`
     );
   }
-  const TREE_CSS = `.t0,.t1{animation:3.2s linear infinite}.t0{animation-name:t0}.t1{animation-name:t1}
-@keyframes t0{0%{stroke-dashoffset:8}35%,100%{stroke-dashoffset:-102}}
-@keyframes t1{0%,35%{stroke-dashoffset:8}70%,100%{stroke-dashoffset:-102}}`;
+  const TREE_CSS = `.t0,.t1{animation:3s linear infinite}.t0{animation-name:t0}.t1{animation-name:t1}
+@keyframes t0{0%{stroke-dashoffset:8}40%,100%{stroke-dashoffset:-102}}
+@keyframes t1{0%,40%{stroke-dashoffset:8}80%,100%{stroke-dashoffset:-102}}`;
 
-  function corridorArt(uid) {
+  function miniCorridorArt(uid) {
     const gid = `${themeName}-${uid}`;
-    const path1 = "M544 126 C575 62, 622 128, 676 58";
-    const pts = [
-      [544, 126],
-      [594, 88],
-      [640, 92],
-      [676, 58],
-    ];
+    const path1 = "M408 168 C430 144, 464 172, 488 148";
     return (
-      `<path d="${path1}" fill="none" stroke="${C.edge}" stroke-width="1.5" stroke-dasharray="3 3"/>` +
+      `<path d="${path1}" fill="none" stroke="${C.edge}" stroke-width="1.4" stroke-dasharray="3 3"/>` +
       `<g filter="url(#blur-${gid})"><path class="p cr" pathLength="100" d="${path1}"/></g>` +
-      pts
-        .map(
-          ([x, y], i) =>
-            `<circle class="breathe" style="animation-delay:${(i * 0.45).toFixed(2)}s" cx="${x}" cy="${y}" r="${i === 0 || i === 3 ? 4.5 : 3}" fill="${C.bg}" stroke="${i === 3 ? C.a : C.t}" stroke-width="1.5"/>`
-        )
-        .join("")
+      `<circle cx="408" cy="168" r="3.2" fill="${C.bg}" stroke="${C.t}" stroke-width="1.4"/>` +
+      `<circle class="breathe" cx="488" cy="148" r="3.5" fill="${C.bg}" stroke="${C.a}" stroke-width="1.4"/>`
     );
   }
-  const CORRIDOR_CSS = `.cr{animation:cr 3.4s linear infinite}@keyframes cr{0%{stroke-dashoffset:8}75%,100%{stroke-dashoffset:-102}}`;
+  const CORRIDOR_CSS = `.cr{animation:cr 3.2s linear infinite}@keyframes cr{0%{stroke-dashoffset:8}75%,100%{stroke-dashoffset:-102}}`;
 
-  function radarArt() {
-    const cx = 616;
-    const cy = 90;
+  function miniRadarArt() {
+    const cx = 468;
+    const cy = 156;
     return (
-      `<circle cx="${cx}" cy="${cy}" r="50" fill="none" stroke="${C.line}"/>` +
-      `<circle cx="${cx}" cy="${cy}" r="34" fill="none" stroke="${C.edge}" stroke-dasharray="3 4"/>` +
-      `<circle cx="${cx}" cy="${cy}" r="18" fill="none" stroke="${C.edge}"/>` +
-      `<line x1="${cx - 54}" y1="${cy}" x2="${cx + 54}" y2="${cy}" stroke="${C.line}"/>` +
-      `<line x1="${cx}" y1="${cy - 54}" x2="${cx}" y2="${cy + 54}" stroke="${C.line}"/>` +
-      `<g class="sweep"><line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy - 50}" stroke="${C.t}" stroke-width="1.8"/></g>` +
-      `<circle class="breathe" cx="${cx + 24}" cy="${cy - 18}" r="3" fill="${C.a}"/>` +
-      `<circle cx="${cx}" cy="${cy}" r="4" fill="${C.t}"/>`
+      `<circle cx="${cx}" cy="${cy}" r="18" fill="none" stroke="${C.line}"/>` +
+      `<circle cx="${cx}" cy="${cy}" r="10" fill="none" stroke="${C.edge}" stroke-dasharray="2 3"/>` +
+      `<g class="sweep"><line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy - 18}" stroke="${C.t}" stroke-width="1.5"/></g>` +
+      `<circle cx="${cx}" cy="${cy}" r="2.5" fill="${C.t}"/>`
     );
   }
-  const RADAR_CSS = `.sweep{transform-origin:616px 90px;animation:sweep 6s linear infinite}@keyframes sweep{to{transform:rotate(360deg)}}`;
+  const RADAR_CSS = `.sweep{transform-origin:468px 156px;animation:sweep 5s linear infinite}@keyframes sweep{to{transform:rotate(360deg)}}`;
 
-  function waveArt(n, x0, cy, color) {
-    const hs = [0.38, 0.62, 0.92, 0.56, 1, 0.72, 0.42, 0.84, 0.5, 0.95, 0.68, 0.34, 0.78, 0.54, 0.86];
-    let out = "";
-    for (let i = 0; i < n; i++) {
-      const h = Math.round(hs[i % hs.length] * 56);
-      out += `<rect x="${x0 + i * 9}" y="${cy - h / 2}" width="4" height="${h}" rx="2" style="animation-delay:-${((i * 0.35) % 1.6).toFixed(2)}s"/>`;
-    }
-    return `<g class="wv" fill="${color}">${out}</g>`;
+  function miniWaveArt() {
+    const hs = [10, 18, 26, 14, 24, 16, 12, 22, 14];
+    const out = hs
+      .map(
+        (h, i) =>
+          `<rect x="${414 + i * 9}" y="${158 - h / 2}" width="4" height="${h}" rx="2" style="animation-delay:-${((i * 0.25) % 1.4).toFixed(2)}s"/>`
+      )
+      .join("");
+    return `<g class="wv" fill="${C.t}">${out}</g>`;
   }
-  const WAVE_CSS = `.wv rect{transform-box:fill-box;transform-origin:center;animation:wv 1.6s ease-in-out infinite}@keyframes wv{50%{transform:scaleY(.45)}}`;
+  const WAVE_CSS = `.wv rect{transform-box:fill-box;transform-origin:center;animation:wv 1.5s ease-in-out infinite}@keyframes wv{50%{transform:scaleY(.45)}}`;
 
-  function cycloneArt() {
-    const cx = 616;
-    const cy = 90;
+  function miniCycloneArt() {
+    const cx = 468;
+    const cy = 156;
     return (
       `<g class="spin-slow">` +
-      `<path d="M${cx} ${cy - 44} A44 44 0 0 1 ${cx + 44} ${cy}" fill="none" stroke="${C.t}" stroke-width="1.8" stroke-linecap="round"/>` +
-      `<path d="M${cx} ${cy + 44} A44 44 0 0 1 ${cx - 44} ${cy}" fill="none" stroke="${C.t}" stroke-width="1.8" stroke-linecap="round"/>` +
-      `<path d="M${cx - 28} ${cy - 10} A29 29 0 0 1 ${cx + 10} ${cy - 28}" fill="none" stroke="${C.s}" stroke-width="1.4" stroke-linecap="round"/>` +
-      `<path d="M${cx + 28} ${cy + 10} A29 29 0 0 1 ${cx - 10} ${cy + 28}" fill="none" stroke="${C.s}" stroke-width="1.4" stroke-linecap="round"/>` +
+      `<path d="M${cx} ${cy - 16} A16 16 0 0 1 ${cx + 16} ${cy}" fill="none" stroke="${C.t}" stroke-width="1.5" stroke-linecap="round"/>` +
+      `<path d="M${cx} ${cy + 16} A16 16 0 0 1 ${cx - 16} ${cy}" fill="none" stroke="${C.t}" stroke-width="1.5" stroke-linecap="round"/>` +
       `</g>` +
-      `<circle cx="${cx}" cy="${cy}" r="11" fill="${C.bg}" stroke="${C.a}" stroke-width="1.5"/>` +
-      `<circle class="breathe" cx="${cx}" cy="${cy}" r="4" fill="${C.a}"/>`
+      `<circle class="breathe" cx="${cx}" cy="${cy}" r="3.5" fill="${C.a}"/>`
     );
   }
-  const CYCLONE_CSS = `.spin-slow{transform-origin:616px 90px;animation:spin 14s linear infinite}@keyframes spin{to{transform:rotate(-360deg)}}`;
+  const CYCLONE_CSS = `.spin-slow{transform-origin:468px 156px;animation:spin 10s linear infinite}@keyframes spin{to{transform:rotate(-360deg)}}`;
 
-  function hubArt() {
-    const cx = 616;
-    const cy = 90;
-    const r = 48;
+  function miniHubArt() {
+    const cx = 468;
+    const cy = 156;
+    const r = 16;
     const spokes = [0, 1, 2, 3, 4, 5].map((i) => {
-      const ang = (i / 6) * Math.PI * 2 - Math.PI / 2;
+      const ang = (i / 6) * Math.PI * 2;
       return [cx + Math.cos(ang) * r, cy + Math.sin(ang) * r];
     });
     return (
-      `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${C.line}" stroke-dasharray="2 5"/>` +
-      `<g stroke="${C.edge}">${spokes.map(([x, y]) => `<path d="M${cx} ${cy}L${x.toFixed(1)} ${y.toFixed(1)}"/>`).join("")}</g>` +
+      `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${C.line}" stroke-dasharray="2 4"/>` +
       `<g class="orbit">${spokes
         .map(
           ([x, y], i) =>
-            `<circle class="breathe" style="animation-delay:-${(i * 0.45).toFixed(2)}s" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4" fill="${C.bg}" stroke="${C.t}"/>`
+            `<circle class="breathe" style="animation-delay:-${(i * 0.4).toFixed(2)}s" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.2" fill="${C.bg}" stroke="${C.t}"/>`
         )
         .join("")}</g>` +
-      `<circle cx="${cx}" cy="${cy}" r="9" fill="${C.a}"/>`
+      `<circle cx="${cx}" cy="${cy}" r="4.5" fill="${C.a}"/>`
     );
   }
-  const HUB_CSS = `.orbit{transform-origin:616px 90px;animation:orbit 36s linear infinite}@keyframes orbit{to{transform:rotate(360deg)}}`;
+  const HUB_CSS = `.orbit{transform-origin:468px 156px;animation:orbit 28s linear infinite}@keyframes orbit{to{transform:rotate(360deg)}}`;
 
-  const CW = 840;
-  const CH = 180;
-  function card({ uid, kicker, title, body, link, stat, statLabel, statSize = 56, art, css = "", label }) {
+  // 520x195 2-Column Bento Card Template
+  const BW = 520;
+  const BH = 195;
+  function bentoCard({ uid, kicker, title, body, link, stat, statLabel, statSize = 36, art, css = "", label }) {
     const lines = Array.isArray(body) ? body : [body];
     const content =
-      `<text class="mono" x="36" y="42" font-size="11" fill="${C.s}" letter-spacing=".08em">${esc(kicker)}</text>` +
-      `<text class="sans" x="35" y="78" font-size="26" font-weight="600" fill="${C.w}" letter-spacing="-.02em">${esc(title)}</text>` +
+      `<text class="mono" x="28" y="34" font-size="11" fill="${C.s}" letter-spacing=".07em">${esc(kicker)}</text>` +
+      `<text class="sans" x="492" y="${statSize >= 32 ? 46 : 44}" font-size="${statSize}" font-weight="600" fill="${C.w}" text-anchor="end" letter-spacing="-.03em">${esc(stat)}</text>` +
+      `<text class="mono" x="492" y="64" font-size="10" fill="${C.m}" text-anchor="end" letter-spacing=".07em">${esc(statLabel)}</text>` +
+      `<text class="sans" x="27" y="74" font-size="22" font-weight="600" fill="${C.w}" letter-spacing="-.02em">${esc(title)}</text>` +
       lines
-        .map((l, i) => `<text class="sans" x="36" y="${108 + i * 20}" font-size="15" fill="${C.s}">${esc(l)}</text>`)
+        .map((l, i) => `<text class="sans" x="28" y="${104 + i * 20}" font-size="14" fill="${C.s}">${esc(l)}</text>`)
         .join("") +
-      `<text class="mono" x="36" y="150" font-size="12" fill="${C.t}">${esc(link)}</text>` +
-      arrow(36 + link.length * 12 * 0.56 + 6, 149, C.t) +
-      art(uid) +
-      `<text class="sans" x="804" y="${statSize >= 48 ? 102 : 95}" font-size="${statSize}" font-weight="600" fill="${C.w}" text-anchor="end" letter-spacing="-.04em">${esc(stat)}</text>` +
-      `<text class="mono" x="804" y="128" font-size="11" fill="${C.s}" text-anchor="end" letter-spacing=".08em">${esc(statLabel)}</text>`;
+      `<text class="mono" x="28" y="164" font-size="12" fill="${C.t}">${esc(link)}</text>` +
+      arrow(28 + link.length * 12 * 0.56 + 6, 163, C.t) +
+      art(uid);
 
-    return svgDoc(CW, CH, label, css, surface(CW, CH, [640, 90, 220], uid) + content);
+    return svgDoc(BW, BH, label, css, surface(BW, BH, [420, 145, 220], uid) + content);
   }
 
   function button(label) {
@@ -355,22 +330,112 @@ function buildThemeAssets(themeName, C) {
 
   const files = {
     "banner.svg": banner(),
-    "opensource.svg": card({
-      uid: "oss",
-      kicker: "OPEN SOURCE · UPSTREAM CONTRIBUTIONS",
-      title: "Agentic Awesome Skills & FOSSASIA",
+    "k2-frs.svg": bentoCard({
+      uid: "k2",
+      kicker: "COMPUTER VISION · KUCET",
+      title: "K² Attendance System",
       body: [
-        `${o.skillsMergedCount} merged skills + ${o.skillsCorrectionsCount} fixes in agentic-awesome-skills.`,
-        `Active PRs in fossasia/voxbento & badgemagic-go (${o.totalOpenUpstreamPrs} open).`,
+        "YuNet + SFace 128-D classroom sweep proposals.",
+        "ECDSA class packs, Clerk auth & AES-256-GCM backups.",
       ],
-      link: "github.com/sickn33/agentic-awesome-skills",
-      stat: String(o.totalMergedUpstreamPrs),
-      statLabel: "MERGED PRS",
-      art: () => hubArt(),
-      css: HUB_CSS,
-      label: `Open source contributions: ${o.totalMergedUpstreamPrs} merged PRs and ${o.totalOpenUpstreamPrs} open PRs across Agentic Awesome Skills and FOSSASIA.`,
+      link: "K-Squared-Face-Recognition",
+      stat: String(p.k2BackendTests),
+      statLabel: "BACKEND TESTS",
+      art: () => miniMatrixArt(),
+      css: MATRIX_CSS,
+      label: `K squared Classroom Attendance System, ${p.k2BackendTests} backend tests passing.`,
     }),
-    "now.svg": card({
+    "schemasense.svg": bentoCard({
+      uid: "ss",
+      kicker: "DATA GOVERNANCE · PYTHON + RUST",
+      title: "SchemaSense",
+      body: [
+        `${p.schemaSenseStates}-state LangGraph database governance agent.`,
+        "PyO3 Rust/Python AST SQLGuard read-only boundary.",
+      ],
+      link: "schemasense",
+      stat: String(p.schemaSenseStates),
+      statLabel: "AGENT STATES",
+      art: (id) => miniTreeArt(id),
+      css: TREE_CSS,
+      label: `SchemaSense, ${p.schemaSenseStates} agent states with Python AST and Rust PyO3 SQLGuard.`,
+    }),
+    "resq.svg": bentoCard({
+      uid: "resq",
+      kicker: "PRIVACY-FIRST SAFETY · MOBILE",
+      title: "ResQ — Move · Protect · Act",
+      body: [
+        "Zero-telemetry navigation & solar route context.",
+        "On-device AES-256-GCM vault & legal workflows.",
+      ],
+      link: "Vyshuuu-Women-Safety",
+      stat: String(p.resqTests),
+      statLabel: "PASSING TESTS",
+      art: (id) => miniCorridorArt(id),
+      css: CORRIDOR_CSS,
+      label: `ResQ women's safety platform, ${p.resqTests} passing tests, co-authored with Vyshnavi Nagavelli.`,
+    }),
+    "guardai.svg": bentoCard({
+      uid: "ga",
+      kicker: "CYBERSECURITY · TELEMETRY",
+      title: "GuardAI",
+      body: [
+        "Real-time URL threat intel & TLS/DNS inspection.",
+        "Pinned-IP SSRF defense & 3D WebGL threat globe.",
+      ],
+      link: "guardai-six.vercel.app",
+      stat: String(p.guardaiVitest),
+      statLabel: "VITEST TESTS",
+      art: () => miniRadarArt(),
+      css: RADAR_CSS,
+      label: `GuardAI cybersecurity platform, ${p.guardaiVitest} Vitest tests and 11 Playwright E2E tests.`,
+    }),
+    "walkscope.svg": bentoCard({
+      uid: "ws",
+      kicker: "GEOSPATIAL · ZERO TELEMETRY",
+      title: "Walkscope",
+      body: [
+        "Verifiable Route Context Coverage (0 to 100%).",
+        "OSM opening hours at ETA & local-first SQLite.",
+      ],
+      link: "Walkscope",
+      stat: String(p.walkscopeTests),
+      statLabel: "PASSING TESTS",
+      art: () => miniWaveArt(),
+      css: WAVE_CSS,
+      label: `Walkscope pedestrian navigation engine, ${p.walkscopeTests} passing tests.`,
+    }),
+    "cyclonesense.svg": bentoCard({
+      uid: "cyc",
+      kicker: "EARTH OBSERVATION · PROTOTYPE",
+      title: "CycloneSense",
+      body: [
+        "NetCDF4/HDF5 storm telemetry & Grad-CAM views.",
+        "Rust/PyO3 SIMD core (research prototype).",
+      ],
+      link: "cyclonesense",
+      stat: String(p.cyclonesenseTests),
+      statLabel: "BACKEND TESTS",
+      art: () => miniCycloneArt(),
+      css: CYCLONE_CSS,
+      label: `CycloneSense research prototype, ${p.cyclonesenseTests} backend tests passing.`,
+    }),
+    "opensource.svg": bentoCard({
+      uid: "oss",
+      kicker: "UPSTREAM OPEN SOURCE",
+      title: "Agentic Skills & FOSSASIA",
+      body: [
+        `${o.skillsMergedPrs} landed PRs (${o.skillsDirectMergedPrs} direct + ${o.skillsConsolidatedMergedPrs} consolidated).`,
+        `${o.skillsMergedCount} skills + ${o.skillsCorrectionsCount} fixes; ${o.totalOpenUpstreamPrs} open FOSSASIA PRs.`,
+      ],
+      link: "sickn33/agentic-awesome-skills",
+      stat: String(o.totalMergedUpstreamPrs),
+      statLabel: "LANDED PRS",
+      art: () => miniHubArt(),
+      css: HUB_CSS,
+      label: `Open source contributions: ${o.totalMergedUpstreamPrs} landed PRs (${o.skillsMergedCount} skills and ${o.skillsCorrectionsCount} fixes) and ${o.totalOpenUpstreamPrs} open PRs in FOSSASIA.`,
+    }),
+    "now.svg": bentoCard({
       uid: "now",
       kicker: "NOW · KUCET & FOSSASIA",
       title: "B.Tech Data Science @ KUCET",
@@ -379,102 +444,12 @@ function buildThemeAssets(themeName, C) {
         "Engineering verifiable AI, Rust/PyO3 & edge systems.",
       ],
       link: "koushik-katkam.github.io",
-      stat: "KUCET",
-      statLabel: "FOSSASIA MEMBER",
-      statSize: 42,
-      art: () => matrixArt(8, 4, 560, 66, 13),
+      stat: "FOSS",
+      statLabel: "CODEHEAT MEMBER",
+      statSize: 30,
+      art: () => miniMatrixArt(),
       css: MATRIX_CSS,
       label: "Now: B.Tech Data Science student at KUCET and FOSSASIA organization member on the CodeHeat team.",
-    }),
-    "k2-frs.svg": card({
-      uid: "k2",
-      kicker: "COMPUTER VISION · KUCET",
-      title: "K² Attendance System",
-      body: [
-        "YuNet + SFace 128-D classroom sweep proposals.",
-        "ECDSA class packs & AES-256-GCM backups.",
-      ],
-      link: "github.com/Koushik-Katkam/K-Squared-...",
-      stat: String(p.k2BackendTests),
-      statLabel: "BACKEND TESTS",
-      art: () => matrixArt(10, 4, 554, 66, 13),
-      css: MATRIX_CSS,
-      label: `K squared Classroom Attendance System, ${p.k2BackendTests} backend tests passing.`,
-    }),
-    "schemasense.svg": card({
-      uid: "ss",
-      kicker: "DATA GOVERNANCE · PYTHON + RUST",
-      title: "SchemaSense",
-      body: [
-        `${p.schemaSenseStates}-state LangGraph database governance agent.`,
-        "PyO3 Rust/Python AST SQLGuard read-only boundary.",
-      ],
-      link: "github.com/Koushik-Katkam/schemasense",
-      stat: String(p.schemaSenseStates),
-      statLabel: "AGENT STATES",
-      art: (id) => treeArt(id),
-      css: TREE_CSS,
-      label: `SchemaSense, ${p.schemaSenseStates} agent states with Python AST and Rust PyO3 SQLGuard.`,
-    }),
-    "resq.svg": card({
-      uid: "resq",
-      kicker: "PRIVACY-FIRST SAFETY · MOBILE",
-      title: "ResQ — Move · Protect · Act",
-      body: [
-        "Zero-telemetry navigation & solar route context.",
-        "On-device AES-256-GCM vault & legal workflows.",
-      ],
-      link: "github.com/Koushik-Katkam/Vyshuuu-...",
-      stat: String(p.resqTests),
-      statLabel: "PASSING TESTS",
-      art: (id) => corridorArt(id),
-      css: CORRIDOR_CSS,
-      label: `ResQ women's safety platform, ${p.resqTests} passing tests, co-authored with Vyshnavi Nagavelli.`,
-    }),
-    "guardai.svg": card({
-      uid: "ga",
-      kicker: "CYBERSECURITY · TELEMETRY",
-      title: "GuardAI",
-      body: [
-        "Real-time URL threat intel & TLS/DNS inspection.",
-        "Pinned-IP SSRF defense & 3D WebGL globe.",
-      ],
-      link: "guardai-six.vercel.app",
-      stat: String(p.guardaiVitest),
-      statLabel: "VITEST TESTS",
-      art: () => radarArt(),
-      css: RADAR_CSS,
-      label: `GuardAI cybersecurity platform, ${p.guardaiVitest} Vitest tests and 11 Playwright E2E tests.`,
-    }),
-    "walkscope.svg": card({
-      uid: "ws",
-      kicker: "GEOSPATIAL · ZERO TELEMETRY",
-      title: "Walkscope",
-      body: [
-        "Verifiable Route Context Coverage (0 to 100%).",
-        "OSM opening hours at ETA & local-first SQLite.",
-      ],
-      link: "github.com/Koushik-Katkam/Walkscope",
-      stat: String(p.walkscopeTests),
-      statLabel: "PASSING TESTS",
-      art: () => waveArt(15, 550, 90, C.t),
-      css: WAVE_CSS,
-      label: `Walkscope pedestrian navigation engine, ${p.walkscopeTests} passing tests.`,
-    }),
-    "cyclonesense.svg": card({
-      uid: "cyc",
-      kicker: "EARTH OBSERVATION · PROTOTYPE",
-      title: "CycloneSense",
-      body: [
-        "NetCDF4/HDF5 storm telemetry & Grad-CAM views.",
-        "Rust/PyO3 SIMD core (research prototype).",
-      ],
-      link: "github.com/Koushik-Katkam/cyclonesense",
-      stat: String(p.cyclonesenseTests),
-      statLabel: "BACKEND TESTS",
-      art: () => cycloneArt(),
-      css: CYCLONE_CSS,
-      label: `CycloneSense research prototype, ${p.cyclonesenseTests} backend tests passing.`,
     }),
     "btn-portfolio.svg": button("Portfolio"),
     "btn-github.svg": button("GitHub"),
