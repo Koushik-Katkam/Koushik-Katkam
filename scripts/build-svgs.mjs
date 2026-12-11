@@ -23,6 +23,7 @@ const THEMES = {
     pillText: "#d4d4d8",
     subText: "#a1a1aa",
     glowOp: ".08",
+    heat: ["#141722", "#2a2e3f", "#52525b", "#a1a1aa", "#f4f4f5"],
   },
   paper: {
     bg: "#fafafa",
@@ -38,6 +39,7 @@ const THEMES = {
     pillText: "#27272a",
     subText: "#52525b",
     glowOp: ".05",
+    heat: ["#f4f4f5", "#d4d4d8", "#a1a1aa", "#52525b", "#09090b"],
   },
 };
 
@@ -122,7 +124,7 @@ function buildThemeAssets(themeName, C) {
       ["schemasense", 0, 862, 66],
       ["k2-vision", 0, 862, 146],
       ["resq-vault", 1, 862, 218],
-      ["fossasia", 1, 862, 272],
+      ["guardai", 1, 862, 272],
     ];
 
     const cHalf = pillHalf("koushik", 12);
@@ -159,14 +161,14 @@ function buildThemeAssets(themeName, C) {
 
     const body =
       surface(W, H, [715, 165, 340], uid) +
-      `<text class="mono" x="48" y="96" font-size="12" fill="${C.t}" letter-spacing=".05em">koushik-katkam.github.io</text>` +
+      `<text class="mono" x="48" y="96" font-size="12" fill="${C.t}" letter-spacing=".05em">github.com/Koushik-Katkam</text>` +
       `<text class="sans" x="46" y="152" font-size="48" font-weight="600" fill="${C.w}" letter-spacing="-.03em">Koushik Katkam</text>` +
       `<text class="sans" x="48" y="188" font-size="17" fill="${C.subText}">Applied AI, Systems &amp; Full-Stack Engineering</text>` +
       `<text class="mono" x="48" y="218" font-size="12" fill="${C.s}">Python · Rust · TypeScript · Flutter · Kotlin · Go</text>` +
       `<rect x="48.5" y="242.5" width="356" height="28" rx="14" fill="${C.surf}" stroke="${C.line}"/>` +
       `<circle class="ring" cx="65" cy="256.5" r="3.5" fill="none" stroke="${C.t}"/>` +
       `<circle cx="65" cy="256.5" r="3" fill="${C.t}"/>` +
-      `<text class="mono" x="78" y="260.5" font-size="11" fill="${C.s}">B.Tech Data Science @ KUCET · <tspan fill="${C.w}">FOSSASIA</tspan> Member</text>` +
+      `<text class="mono" x="78" y="260.5" font-size="11" fill="${C.s}">B.Tech Data Science @ KUCET · <tspan fill="${C.w}">Open-Source</tspan> Builder</text>` +
       `<g fill="none" stroke="${C.edge}" stroke-width="1">${edges.map((d) => `<path d="${d}"/>`).join("")}</g>` +
       `<g filter="url(#blur-${gid})">${pulses}</g>` +
       `<circle cx="${src[0]}" cy="${src[1]}" r="4" fill="${C.a}"/>` +
@@ -325,11 +327,84 @@ function buildThemeAssets(themeName, C) {
     return svgDoc(w, h, label, "", body);
   }
 
-  const o = telemetry.opensource;
-  const p = telemetry.projects;
+  function heatmapCard() {
+    const c = telemetry.live?.contributions || {
+      windowStart: "",
+      windowEnd: "",
+      timezone: "Asia/Kolkata",
+      total: 0,
+      activeDays: 0,
+      longestStreak: 0,
+      currentStreak: 0,
+      weeks: [],
+    };
+    const W = 840;
+    const H = 196;
+    const uid = "heat";
+    const weeks = c.weeks || [];
+    const cell = 11;
+    const gap = 3.5;
+    const step = cell + gap;
+    const gridW = Math.max(weeks.length, 1) * step - gap;
+    const x0 = Math.round((W - gridW) / 2);
+    const y0 = 60;
+
+    let cells = "";
+    weeks.forEach((wStr, wi) => {
+      for (let di = 0; di < wStr.length; di++) {
+        if (wStr[di] === ".") continue;
+        const lvl = Number(wStr[di]) || 0;
+        const x = (x0 + wi * step).toFixed(1);
+        const y = (y0 + di * step).toFixed(1);
+        const cls = lvl === 4 ? ` class="breathe" style="animation-delay:${((wi % 6) * 0.35).toFixed(2)}s"` : "";
+        cells += `<rect${cls} x="${x}" y="${y}" width="${cell}" height="${cell}" rx="2.5" fill="${C.heat[lvl]}"/>`;
+      }
+    });
+
+    let legend = `<text class="mono" x="${W - 142}" y="176" font-size="10" fill="${C.m}">Less</text>`;
+    for (let l = 0; l < 5; l++) {
+      legend += `<rect x="${W - 110 + l * 14}" y="167" width="10" height="10" rx="2" fill="${C.heat[l]}"/>`;
+    }
+    legend += `<text class="mono" x="${W - 36}" y="176" font-size="10" fill="${C.m}" text-anchor="end">More</text>`;
+
+    const fresh = telemetry.live?.freshness?.contributions;
+    const syncDate = (fresh?.lastSuccessfulSync || telemetry.live?.syncedAt || telemetry.updatedAt || "").slice(0, 10);
+    const staleTag = fresh?.status === "stale-fallback" ? " · STALE" : "";
+    const scopeLabel =
+      (c.restrictedContributionsCount || 0) > 0
+        ? `${c.publicContributionsCount ?? c.total} public + ${c.restrictedContributionsCount} private anonymized`
+        : `${c.total} public only`;
+    const footerLeft = syncDate
+      ? `github.com/${telemetry.username} · ${scopeLabel} · synced ${syncDate}`
+      : `github.com/${telemetry.username} · ${scopeLabel}`;
+
+    const windowLabel =
+      c.windowStart && c.windowEnd ? `${c.windowStart} .. ${c.windowEnd} · 365D IST${staleTag}` : "LAST 365 DAYS";
+    const statsLine = `${c.total} CONTRIBUTIONS · ${c.activeDays} ACTIVE DAYS · ${c.longestStreak}D STREAK`;
+    const body =
+      surface(W, H, [420, 100, 320], uid) +
+      `<text class="mono" x="34" y="38" font-size="11" fill="${C.s}" letter-spacing=".08em">CONTRIBUTION LOG · ${esc(windowLabel)}</text>` +
+      `<text class="mono" x="${W - 34}" y="38" font-size="11" fill="${C.w}" text-anchor="end" letter-spacing=".06em">${esc(statsLine)}</text>` +
+      cells +
+      `<text class="mono" x="34" y="176" font-size="10" fill="${C.m}">${esc(footerLeft)}</text>` +
+      legend;
+
+    return svgDoc(
+      W,
+      H,
+      `GitHub contribution heatmap (${windowLabel}): ${c.total} contributions (${scopeLabel}) across ${c.activeDays} active days, ${c.longestStreak}-day longest streak.`,
+      "",
+      body
+    );
+  }
+
+  const o = telemetry.live.upstream;
+  const m = telemetry.verifiedManual;
+  const p = telemetry.projectBenchmarks;
 
   const files = {
     "banner.svg": banner(),
+    "heatmap.svg": heatmapCard(),
     "k2-frs.svg": bentoCard({
       uid: "k2",
       kicker: "COMPUTER VISION · KUCET",
@@ -339,26 +414,26 @@ function buildThemeAssets(themeName, C) {
         "ECDSA class packs, Clerk auth & AES-256-GCM backups.",
       ],
       link: "K-Squared-Face-Recognition",
-      stat: String(p.k2BackendTests),
-      statLabel: "BACKEND TESTS",
+      stat: String(p.k2BackendTests.value),
+      statLabel: p.k2BackendTests.unit,
       art: () => miniMatrixArt(),
       css: MATRIX_CSS,
-      label: `K squared Classroom Attendance System, ${p.k2BackendTests} backend tests passing.`,
+      label: `K squared Classroom Attendance System, ${p.k2BackendTests.value} backend tests passing.`,
     }),
     "schemasense.svg": bentoCard({
       uid: "ss",
       kicker: "DATA GOVERNANCE · PYTHON + RUST",
       title: "SchemaSense",
       body: [
-        `${p.schemaSenseStates}-state LangGraph database governance agent.`,
+        `${p.schemaSenseStates.value}-state LangGraph database governance agent.`,
         "PyO3 Rust/Python AST SQLGuard read-only boundary.",
       ],
       link: "schemasense",
-      stat: String(p.schemaSenseStates),
-      statLabel: "AGENT STATES",
+      stat: String(p.schemaSenseStates.value),
+      statLabel: p.schemaSenseStates.unit,
       art: (id) => miniTreeArt(id),
       css: TREE_CSS,
-      label: `SchemaSense, ${p.schemaSenseStates} agent states with Python AST and Rust PyO3 SQLGuard.`,
+      label: `SchemaSense, ${p.schemaSenseStates.value} agent states with Python AST and Rust PyO3 SQLGuard.`,
     }),
     "resq.svg": bentoCard({
       uid: "resq",
@@ -369,11 +444,11 @@ function buildThemeAssets(themeName, C) {
         "On-device AES-256-GCM vault & legal workflows.",
       ],
       link: "Vyshuuu-Women-Safety",
-      stat: String(p.resqTests),
-      statLabel: "PASSING TESTS",
+      stat: String(p.resqTests.value),
+      statLabel: p.resqTests.unit,
       art: (id) => miniCorridorArt(id),
       css: CORRIDOR_CSS,
-      label: `ResQ women's safety platform, ${p.resqTests} passing tests, co-authored with Vyshnavi Nagavelli.`,
+      label: `ResQ women's safety platform, ${p.resqTests.value} passing tests, co-authored with Vyshnavi Nagavelli.`,
     }),
     "guardai.svg": bentoCard({
       uid: "ga",
@@ -384,11 +459,11 @@ function buildThemeAssets(themeName, C) {
         "Pinned-IP SSRF defense & 3D WebGL threat globe.",
       ],
       link: "guardai-six.vercel.app",
-      stat: String(p.guardaiVitest),
-      statLabel: "VITEST TESTS",
+      stat: String(p.guardaiVitest.value),
+      statLabel: p.guardaiVitest.unit,
       art: () => miniRadarArt(),
       css: RADAR_CSS,
-      label: `GuardAI cybersecurity platform, ${p.guardaiVitest} Vitest tests and 11 Playwright E2E tests.`,
+      label: `GuardAI cybersecurity platform, ${p.guardaiVitest.value} Vitest tests and 11 Playwright E2E tests.`,
     }),
     "walkscope.svg": bentoCard({
       uid: "ws",
@@ -399,11 +474,11 @@ function buildThemeAssets(themeName, C) {
         "OSM opening hours at ETA & local-first SQLite.",
       ],
       link: "Walkscope",
-      stat: String(p.walkscopeTests),
-      statLabel: "PASSING TESTS",
+      stat: String(p.walkscopeTests.value),
+      statLabel: p.walkscopeTests.unit,
       art: () => miniWaveArt(),
       css: WAVE_CSS,
-      label: `Walkscope pedestrian navigation engine, ${p.walkscopeTests} passing tests.`,
+      label: `Walkscope pedestrian navigation engine, ${p.walkscopeTests.value} passing tests.`,
     }),
     "cyclonesense.svg": bentoCard({
       uid: "cyc",
@@ -414,44 +489,43 @@ function buildThemeAssets(themeName, C) {
         "Rust/PyO3 SIMD core (research prototype).",
       ],
       link: "cyclonesense",
-      stat: String(p.cyclonesenseTests),
-      statLabel: "BACKEND TESTS",
+      stat: String(p.cyclonesenseTests.value),
+      statLabel: p.cyclonesenseTests.unit,
       art: () => miniCycloneArt(),
       css: CYCLONE_CSS,
-      label: `CycloneSense research prototype, ${p.cyclonesenseTests} backend tests passing.`,
+      label: `CycloneSense research prototype, ${p.cyclonesenseTests.value} backend tests passing.`,
     }),
     "opensource.svg": bentoCard({
       uid: "oss",
       kicker: "UPSTREAM OPEN SOURCE",
-      title: "Agentic Skills & FOSSASIA",
+      title: "sickn33/agentic-awesome-skills",
       body: [
         `${o.skillsMergedPrs} landed PRs (${o.skillsDirectMergedPrs} direct + ${o.skillsConsolidatedMergedPrs} consolidated).`,
-        `${o.skillsMergedCount} skills + ${o.skillsCorrectionsCount} fixes; ${o.totalOpenUpstreamPrs} open FOSSASIA PRs.`,
+        `${m.skillsMergedCount} original skills + ${m.skillsCorrectionsCount} skill fixes merged.`,
       ],
       link: "sickn33/agentic-awesome-skills",
       stat: String(o.totalMergedUpstreamPrs),
       statLabel: "LANDED PRS",
       art: () => miniHubArt(),
       css: HUB_CSS,
-      label: `Open source contributions: ${o.totalMergedUpstreamPrs} landed PRs (${o.skillsMergedCount} skills and ${o.skillsCorrectionsCount} fixes) and ${o.totalOpenUpstreamPrs} open PRs in FOSSASIA.`,
+      label: `Open source contributions: ${o.totalMergedUpstreamPrs} landed PRs (${m.skillsMergedCount} skills and ${m.skillsCorrectionsCount} fixes) in agentic-awesome-skills.`,
     }),
     "now.svg": bentoCard({
       uid: "now",
-      kicker: "NOW · KUCET & FOSSASIA",
+      kicker: "NOW · KUCET & SYSTEMS",
       title: "B.Tech Data Science @ KUCET",
       body: [
-        "FOSSASIA Organization Member & CodeHeat Team.",
-        "Engineering verifiable AI, Rust/PyO3 & edge systems.",
+        "Building verifiable AI, Rust/PyO3 & edge systems.",
+        "Open-source verification & security contributor.",
       ],
-      link: "koushik-katkam.github.io",
-      stat: "FOSS",
-      statLabel: "CODEHEAT MEMBER",
+      link: "linkedin.com/in/koushik-katkam",
+      stat: "KUCET",
+      statLabel: "WARANGAL, IN",
       statSize: 30,
       art: () => miniMatrixArt(),
       css: MATRIX_CSS,
-      label: "Now: B.Tech Data Science student at KUCET and FOSSASIA organization member on the CodeHeat team.",
+      label: "Now: B.Tech Data Science student at KUCET building verifiable AI, Rust PyO3, and edge systems.",
     }),
-    "btn-portfolio.svg": button("Portfolio"),
     "btn-github.svg": button("GitHub"),
     "btn-linkedin.svg": button("LinkedIn"),
     "btn-huggingface.svg": button("HuggingFace"),
@@ -460,7 +534,7 @@ function buildThemeAssets(themeName, C) {
     "btn-email.svg": button("Email"),
   };
 
-  const MAX_KB = 25;
+  const MAX_KB = 35;
   for (const [name, out] of Object.entries(files)) {
     const kb = Buffer.byteLength(out, "utf8") / 1024;
     if (kb > MAX_KB) {

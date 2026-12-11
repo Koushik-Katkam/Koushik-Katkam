@@ -11,6 +11,10 @@ on:
         default: ""
         type: string
 
+concurrency:
+  group: telemetry-sync-${{ github.event.inputs.target_branch || github.ref_name }}
+  cancel-in-progress: false
+
 permissions:
   contents: write
   pull-requests: write
@@ -58,6 +62,9 @@ jobs:
             git checkout -B "$TARGET"
           fi
 
+      - name: Run telemetry regression tests
+        run: node --test scripts/telemetry.test.mjs
+
       - name: Fetch live GitHub telemetry & activity feed
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -66,8 +73,10 @@ jobs:
       - name: Rebuild dual-theme SVG cards
         run: node scripts/build-svgs.mjs
 
-      - name: Verify README integrity
-        run: node scripts/verify-readme.mjs
+      - name: Verify README integrity & GitHub targets before commit
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/verify-readme.mjs --check-links
 
       - name: Push branch update and open PR if targeting main
         env:
@@ -83,8 +92,17 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/telemetry.json README.md assets/obsidian assets/paper
           git commit -m "chore(telemetry): sync live GitHub PR and repo stats"
-          git push --force-with-lease origin "HEAD:refs/heads/$TARGET"
 
+          # History rewriting is strictly confined to the dedicated automation branch;
+          # other target branches require normal fast-forward pushes.
+          if [ "$TARGET" = "telemetry-sync" ]; then
+            git push --force-with-lease origin "HEAD:refs/heads/$TARGET"
+          else
+            git push origin "HEAD:refs/heads/$TARGET"
+          fi
+
+          # Note: PRs opened via GITHUB_TOKEN do not trigger downstream pull_request CI;
+          # full verification already executed cleanly above prior to pushing.
           if [ "$TARGET" = "telemetry-sync" ]; then
             EXISTING_PR=$(gh pr list --head telemetry-sync --base main --state open --json number --jq '.[0].number')
             if [ -z "$EXISTING_PR" ]; then
@@ -92,7 +110,7 @@ jobs:
                 --head telemetry-sync \
                 --base main \
                 --title 'chore(telemetry): sync live GitHub PR and activity stats' \
-                --body 'Automated live telemetry update from GitHub Actions (data/telemetry.json, dual-theme SVGs, and README.md activity feed).'
+                --body 'Automated live telemetry update from GitHub Actions (data/telemetry.json, dual-theme SVGs, and README.md activity feed). Verified inline prior to push.'
             else
               echo "Updated existing telemetry PR #$EXISTING_PR"
             fi
