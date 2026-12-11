@@ -74,6 +74,14 @@ flowchart LR
   </tr>
 </table>
 
+<a href="https://github.com/Koushik-Katkam">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/obsidian/heatmap.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/paper/heatmap.svg">
+  <img src="assets/obsidian/heatmap.svg" width="100%" alt="Live 365-day GitHub contribution heatmap rendered in Deep Obsidian and Alabaster Paper themes.">
+</picture>
+</a>
+
 ### Latest Upstream Activity
 
 <!--START_SECTION:activity-->

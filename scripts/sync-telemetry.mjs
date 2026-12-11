@@ -1,6 +1,6 @@
-// Fetches live public GitHub telemetry for Koushik-Katkam, including both directly
-// merged PRs and maintainer-consolidated PRs merged into main with Co-authored-by
-// attribution, updates data/telemetry.json, and injects <!--START_SECTION:activity-->.
+// Fetches live public GitHub telemetry for Koushik-Katkam, including directly merged PRs,
+// maintainer-consolidated PRs, and the 365-day contribution calendar, then updates
+// data/telemetry.json and injects <!--START_SECTION:activity--> into README.md.
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -9,6 +9,14 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const DATA_PATH = join(ROOT, "data", "telemetry.json");
 const README_PATH = join(ROOT, "README.md");
 const TOKEN = process.env.GITHUB_TOKEN || process.env.GH_TOKEN || "";
+
+const LEVEL_MAP = {
+  NONE: "0",
+  FIRST_QUARTILE: "1",
+  SECOND_QUARTILE: "2",
+  THIRD_QUARTILE: "3",
+  FOURTH_QUARTILE: "4",
+};
 
 async function ghJson(url, opts = {}) {
   const headers = {
@@ -97,6 +105,62 @@ async function getConsolidatedPrs(username, repoWithOwner) {
   return out;
 }
 
+async function getContributionCalendar(username) {
+  if (!TOKEN) return null;
+  const query = `
+    query($login: String!) {
+      user(login: $login) {
+        contributionsCollection {
+          contributionCalendar {
+            totalContributions
+            weeks {
+              contributionDays {
+                contributionCount
+                contributionLevel
+              }
+            }
+          }
+        }
+      }
+    }
+  `;
+  const gql = await ghJson("https://api.github.com/graphql", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ query, variables: { login: username } }),
+  });
+  const cal = gql?.data?.user?.contributionsCollection?.contributionCalendar;
+  if (!cal) return null;
+
+  let activeDays = 0;
+  let longestStreak = 0;
+  let currentStreak = 0;
+  const weeks = [];
+
+  for (const week of cal.weeks || []) {
+    let row = "";
+    for (const day of week.contributionDays || []) {
+      row += LEVEL_MAP[day.contributionLevel] || "0";
+      if (day.contributionCount > 0) {
+        activeDays += 1;
+        currentStreak += 1;
+        if (currentStreak > longestStreak) longestStreak = currentStreak;
+      } else {
+        currentStreak = 0;
+      }
+    }
+    weeks.push(row);
+  }
+
+  return {
+    total: cal.totalContributions ?? 0,
+    activeDays,
+    longestStreak,
+    currentStreak,
+    weeks,
+  };
+}
+
 function repoFromApiUrl(apiRepoUrl) {
   return apiRepoUrl.replace("https://api.github.com/repos/", "");
 }
@@ -136,12 +200,13 @@ async function main() {
   const prev = JSON.parse(readFileSync(DATA_PATH, "utf8"));
   const user = await ghJson(`https://api.github.com/users/${prev.username}`);
 
-  const [skillsMerged, skillsOpen, latestMergedFeed, latestOpenFeed, consolidated] = await Promise.all([
+  const [skillsMerged, skillsOpen, latestMergedFeed, latestOpenFeed, consolidated, calendar] = await Promise.all([
     searchPrs(`is:pr is:merged author:${prev.username} repo:${prev.opensource.skillsRepo}`, 1),
     searchPrs(`is:pr is:open author:${prev.username} repo:${prev.opensource.skillsRepo}`, 1),
     searchPrs(`is:pr is:merged author:${prev.username} -user:${prev.username}`, 5),
     searchPrs(`is:pr is:open author:${prev.username} -user:${prev.username}`, 3),
     getConsolidatedPrs(prev.username, prev.opensource.skillsRepo),
+    getContributionCalendar(prev.username),
   ]);
 
   const mapPr = (item, state) => ({
@@ -177,6 +242,7 @@ async function main() {
       totalMergedUpstreamPrs: skillsMergedPrs,
       totalOpenUpstreamPrs: skillsOpenPrs,
     },
+    contributions: calendar || prev.contributions,
     recentActivity: recentActivity.length > 0 ? recentActivity : prev.recentActivity,
   };
 

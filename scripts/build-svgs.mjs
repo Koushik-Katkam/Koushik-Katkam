@@ -23,6 +23,7 @@ const THEMES = {
     pillText: "#d4d4d8",
     subText: "#a1a1aa",
     glowOp: ".08",
+    heat: ["#141722", "#2a2e3f", "#52525b", "#a1a1aa", "#f4f4f5"],
   },
   paper: {
     bg: "#fafafa",
@@ -38,6 +39,7 @@ const THEMES = {
     pillText: "#27272a",
     subText: "#52525b",
     glowOp: ".05",
+    heat: ["#f4f4f5", "#d4d4d8", "#a1a1aa", "#52525b", "#09090b"],
   },
 };
 
@@ -325,11 +327,60 @@ function buildThemeAssets(themeName, C) {
     return svgDoc(w, h, label, "", body);
   }
 
+  function heatmapCard() {
+    const c = telemetry.contributions || { total: 0, activeDays: 0, longestStreak: 0, currentStreak: 0, weeks: [] };
+    const W = 840;
+    const H = 196;
+    const uid = "heat";
+    const weeks = c.weeks || [];
+    const cell = 11;
+    const gap = 3.5;
+    const step = cell + gap;
+    const gridW = Math.max(weeks.length, 1) * step - gap;
+    const x0 = Math.round((W - gridW) / 2);
+    const y0 = 60;
+
+    let cells = "";
+    weeks.forEach((wStr, wi) => {
+      for (let di = 0; di < wStr.length; di++) {
+        const lvl = Number(wStr[di]) || 0;
+        const x = (x0 + wi * step).toFixed(1);
+        const y = (y0 + di * step).toFixed(1);
+        const cls = lvl === 4 ? ` class="breathe" style="animation-delay:${((wi % 6) * 0.35).toFixed(2)}s"` : "";
+        cells += `<rect${cls} x="${x}" y="${y}" width="${cell}" height="${cell}" rx="2.5" fill="${C.heat[lvl]}"/>`;
+      }
+    });
+
+    let legend = `<text class="mono" x="${W - 142}" y="176" font-size="10" fill="${C.m}">Less</text>`;
+    for (let l = 0; l < 5; l++) {
+      legend += `<rect x="${W - 110 + l * 14}" y="167" width="10" height="10" rx="2" fill="${C.heat[l]}"/>`;
+    }
+    legend += `<text class="mono" x="${W - 36}" y="176" font-size="10" fill="${C.m}" text-anchor="end">More</text>`;
+
+    const statsLine = `${c.total} CONTRIBUTIONS · ${c.activeDays} ACTIVE DAYS · ${c.longestStreak}D STREAK`;
+    const body =
+      surface(W, H, [420, 100, 320], uid) +
+      `<text class="mono" x="34" y="38" font-size="11" fill="${C.s}" letter-spacing=".08em">CONTRIBUTION LOG · LAST 365 DAYS</text>` +
+      `<text class="mono" x="${W - 34}" y="38" font-size="11" fill="${C.w}" text-anchor="end" letter-spacing=".06em">${esc(statsLine)}</text>` +
+      cells +
+      `<text class="mono" x="34" y="176" font-size="10" fill="${C.m}">github.com/${esc(telemetry.username)}</text>` +
+      legend;
+
+    return svgDoc(
+      W,
+      H,
+      `GitHub contribution heatmap: ${c.total} contributions across ${c.activeDays} active days, ${c.longestStreak}-day longest streak.`,
+      "",
+      body
+    );
+  }
+
   const o = telemetry.opensource;
   const p = telemetry.projects;
 
   const files = {
     "banner.svg": banner(),
+    "heatmap.svg": heatmapCard(),
     "k2-frs.svg": bentoCard({
       uid: "k2",
       kicker: "COMPUTER VISION · KUCET",
@@ -460,7 +511,7 @@ function buildThemeAssets(themeName, C) {
     "btn-email.svg": button("Email"),
   };
 
-  const MAX_KB = 25;
+  const MAX_KB = 35;
   for (const [name, out] of Object.entries(files)) {
     const kb = Buffer.byteLength(out, "utf8") / 1024;
     if (kb > MAX_KB) {
