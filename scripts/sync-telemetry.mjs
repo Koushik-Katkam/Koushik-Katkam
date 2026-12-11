@@ -30,7 +30,6 @@ async function searchPrs(q, perPage = 1) {
 
 async function getConsolidatedPrs(username, repoWithOwner) {
   const owner = repoWithOwner.split("/")[0];
-  // GraphQL allows checking closed-unmerged PR comments in 1 request; fallback to REST comments if unauthenticated
   if (TOKEN) {
     const query = `
       query($q: String!) {
@@ -61,21 +60,22 @@ async function getConsolidatedPrs(username, repoWithOwner) {
       }),
     });
     const nodes = gql?.data?.search?.nodes || [];
-    return nodes.filter((pr) =>
-      (pr.comments?.nodes || []).some(
-        (c) => c.author?.login === owner && /Consolidated and merged into/i.test(c.body || "")
+    return nodes
+      .filter((pr) =>
+        (pr.comments?.nodes || []).some(
+          (c) => c.author?.login === owner && /Consolidated and merged into/i.test(c.body || "")
+        )
       )
-    ).map((pr) => ({
-      repo: repoWithOwner,
-      number: pr.number,
-      state: "consolidated",
-      title: pr.title,
-      url: pr.url,
-      date: (pr.closedAt || "").slice(0, 10),
-    }));
+      .map((pr) => ({
+        repo: repoWithOwner,
+        number: pr.number,
+        state: "consolidated",
+        title: pr.title,
+        url: pr.url,
+        date: (pr.closedAt || "").slice(0, 10),
+      }));
   }
 
-  // Unauthenticated REST fallback
   const search = await searchPrs(`is:pr is:closed is:unmerged author:${username} repo:${repoWithOwner}`, 30);
   const out = [];
   for (const item of search.items || []) {
@@ -136,16 +136,13 @@ async function main() {
   const prev = JSON.parse(readFileSync(DATA_PATH, "utf8"));
   const user = await ghJson(`https://api.github.com/users/${prev.username}`);
 
-  const [skillsMerged, skillsOpen, fossasiaMerged, fossasiaOpen, latestMergedFeed, latestOpenFeed, consolidated] =
-    await Promise.all([
-      searchPrs(`is:pr is:merged author:${prev.username} repo:${prev.opensource.skillsRepo}`, 1),
-      searchPrs(`is:pr is:open author:${prev.username} repo:${prev.opensource.skillsRepo}`, 1),
-      searchPrs(`is:pr is:merged author:${prev.username} org:fossasia`, 1),
-      searchPrs(`is:pr is:open author:${prev.username} org:fossasia`, 1),
-      searchPrs(`is:pr is:merged author:${prev.username} -user:${prev.username}`, 4),
-      searchPrs(`is:pr is:open author:${prev.username} -user:${prev.username}`, 3),
-      getConsolidatedPrs(prev.username, prev.opensource.skillsRepo),
-    ]);
+  const [skillsMerged, skillsOpen, latestMergedFeed, latestOpenFeed, consolidated] = await Promise.all([
+    searchPrs(`is:pr is:merged author:${prev.username} repo:${prev.opensource.skillsRepo}`, 1),
+    searchPrs(`is:pr is:open author:${prev.username} repo:${prev.opensource.skillsRepo}`, 1),
+    searchPrs(`is:pr is:merged author:${prev.username} -user:${prev.username}`, 5),
+    searchPrs(`is:pr is:open author:${prev.username} -user:${prev.username}`, 3),
+    getConsolidatedPrs(prev.username, prev.opensource.skillsRepo),
+  ]);
 
   const mapPr = (item, state) => ({
     repo: repoFromApiUrl(item.repository_url),
@@ -157,32 +154,28 @@ async function main() {
   });
 
   const directMergedItems = (latestMergedFeed.items || []).map((i) => mapPr(i, "merged"));
-  const landedItems = [...consolidated, ...directMergedItems].sort((a, b) =>
-    b.date.localeCompare(a.date) || b.number - a.number
+  const landedItems = [...consolidated, ...directMergedItems].sort(
+    (a, b) => b.date.localeCompare(a.date) || b.number - a.number
   );
   const openItems = (latestOpenFeed.items || []).map((i) => mapPr(i, "open"));
-  const recentActivity = [...landedItems.slice(0, 4), ...openItems.slice(0, 1)];
+  const recentActivity = [...openItems.slice(0, 2), ...landedItems].slice(0, 5);
 
   const skillsDirectMergedPrs = skillsMerged.total_count ?? prev.opensource.skillsDirectMergedPrs ?? 0;
   const skillsConsolidatedMergedPrs = consolidated.length;
   const skillsMergedPrs = skillsDirectMergedPrs + skillsConsolidatedMergedPrs;
   const skillsOpenPrs = skillsOpen.total_count ?? prev.opensource.skillsOpenPrs;
-  const fossasiaMergedPrs = fossasiaMerged.total_count ?? prev.opensource.fossasiaMergedPrs;
-  const fossasiaOpenPrs = fossasiaOpen.total_count ?? prev.opensource.fossasiaOpenPrs;
 
   const next = {
     ...prev,
     publicRepos: user.public_repos ?? prev.publicRepos,
     opensource: {
       ...prev.opensource,
-      fossasiaMergedPrs,
-      fossasiaOpenPrs,
       skillsDirectMergedPrs,
       skillsConsolidatedMergedPrs,
       skillsMergedPrs,
       skillsOpenPrs,
-      totalMergedUpstreamPrs: skillsMergedPrs + fossasiaMergedPrs,
-      totalOpenUpstreamPrs: skillsOpenPrs + fossasiaOpenPrs,
+      totalMergedUpstreamPrs: skillsMergedPrs,
+      totalOpenUpstreamPrs: skillsOpenPrs,
     },
     recentActivity: recentActivity.length > 0 ? recentActivity : prev.recentActivity,
   };

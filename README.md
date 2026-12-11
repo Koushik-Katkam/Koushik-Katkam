@@ -60,7 +60,7 @@ flowchart LR
     Core --> AI["Applied AI & Data Governance<br/>SchemaSense · K2 FRS · NoticeSync · CycloneSense"]
     Core --> SEC["Security & Privacy Navigation<br/>GuardAI · ResQ · Walkscope · StreetSense"]
     Core --> APP["Mobile, Web & Edge<br/>BuildMart · KinexMed · HealX · VYSHUUU"]
-    Core --> OSS["Upstream Open Source<br/>FOSSASIA (CodeHeat) · agentic-awesome-skills"]
+    Core --> OSS["Upstream Open Source<br/>sickn33/agentic-awesome-skills (41 Landed PRs)"]
 ```
 
 ---
@@ -69,8 +69,8 @@ flowchart LR
 
 <table>
   <tr>
-    <td width="50%"><a href="https://github.com/sickn33/agentic-awesome-skills/pulls?q=is%3Apr+author%3AKoushik-Katkam"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/obsidian/opensource.svg"><source media="(prefers-color-scheme: light)" srcset="assets/paper/opensource.svg"><img src="assets/obsidian/opensource.svg" width="100%" alt="Open source: 41 landed upstream PRs (31 direct, 10 consolidated) and 3 open FOSSASIA PRs."></picture></a></td>
-    <td width="50%"><a href="https://koushik-katkam.github.io"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/obsidian/now.svg"><source media="(prefers-color-scheme: light)" srcset="assets/paper/now.svg"><img src="assets/obsidian/now.svg" width="100%" alt="Now: B.Tech Data Science student at KUCET, FOSSASIA organization member and CodeHeat contributor."></picture></a></td>
+    <td width="50%"><a href="https://github.com/sickn33/agentic-awesome-skills/pulls?q=is%3Apr+author%3AKoushik-Katkam"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/obsidian/opensource.svg"><source media="(prefers-color-scheme: light)" srcset="assets/paper/opensource.svg"><img src="assets/obsidian/opensource.svg" width="100%" alt="Open source: 41 landed PRs (31 direct, 10 consolidated) in agentic-awesome-skills."></picture></a></td>
+    <td width="50%"><a href="https://koushik-katkam.github.io"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/obsidian/now.svg"><source media="(prefers-color-scheme: light)" srcset="assets/paper/now.svg"><img src="assets/obsidian/now.svg" width="100%" alt="Now: B.Tech Data Science student at KUCET building verifiable AI, Rust PyO3, and edge systems."></picture></a></td>
   </tr>
 </table>
 
@@ -81,15 +81,9 @@ flowchart LR
 - **[Consolidated]** [sickn33/agentic-awesome-skills#2935](https://github.com/sickn33/agentic-awesome-skills/pull/2935) (2026-12-09) — feat(skills): add 10-skill Linux desktop and Flatpak verification bundle
 - **[Consolidated]** [sickn33/agentic-awesome-skills#2934](https://github.com/sickn33/agentic-awesome-skills/pull/2934) (2026-12-09) — feat(skills): add 10-skill GeoPackage 1.4.0 offline map verification bundle
 - **[Consolidated]** [sickn33/agentic-awesome-skills#2933](https://github.com/sickn33/agentic-awesome-skills/pull/2933) (2026-12-09) — feat(skills): add 10-skill OpenType variable font verification bundle
-- **[Open]** [fossasia/voxbento#1463](https://github.com/fossasia/voxbento/pull/1463) (2026-12-05) — fix(booth): restart transcription worker when rejoining live after portal restart (#1453)
-- <sub>Synced from GitHub API on 2026-12-10.</sub>
+- **[Merged]** [sickn33/agentic-awesome-skills#2887](https://github.com/sickn33/agentic-awesome-skills/pull/2887) (2026-12-07) — fix(skill): add usage triggers to typescript-expert
+- <sub>Synced from GitHub API on 2026-12-11.</sub>
 <!--END_SECTION:activity-->
-
-### [FOSSASIA](https://github.com/fossasia) (Organization Member & CodeHeat Team)
-Active pull requests under review (3 open):
-- [`fossasia/voxbento#1467`](https://github.com/fossasia/voxbento/pull/1467) *(Open)* — Keep positive subtitle cue duration after millisecond rounding (`api_v1`).
-- [`fossasia/voxbento#1463`](https://github.com/fossasia/voxbento/pull/1463) *(Open)* — Restart transcription worker when rejoining live after portal restart (`booth`).
-- [`fossasia/badgemagic-go#6`](https://github.com/fossasia/badgemagic-go/pull/6) *(Open)* — Sample `SetImage` pixels relative to `bounds.Min` (`Go`).
 
 ### [sickn33/agentic-awesome-skills](https://github.com/sickn33/agentic-awesome-skills) (41 Landed PRs: 31 Direct + 10 Consolidated — 102 Original Merged Skills, 6 Corrections)
 

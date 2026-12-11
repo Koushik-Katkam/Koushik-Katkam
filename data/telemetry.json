@@ -1,13 +1,9 @@
 {
   "username": "Koushik-Katkam",
   "portfolioUrl": "https://koushik-katkam.github.io",
-  "updatedAt": "2026-12-10T14:22:53Z",
-  "publicRepos": 18,
+  "updatedAt": "2026-12-11T10:14:27Z",
+  "publicRepos": 16,
   "opensource": {
-    "fossasiaMember": true,
-    "codeheatTeam": true,
-    "fossasiaOpenPrs": 3,
-    "fossasiaMergedPrs": 0,
     "skillsRepo": "sickn33/agentic-awesome-skills",
     "skillsDirectMergedPrs": 31,
     "skillsConsolidatedMergedPrs": 10,
@@ -16,7 +12,7 @@
     "skillsCorrectionsCount": 6,
     "skillsOpenPrs": 0,
     "totalMergedUpstreamPrs": 41,
-    "totalOpenUpstreamPrs": 3
+    "totalOpenUpstreamPrs": 0
   },
   "projects": {
     "k2BackendTests": 289,
@@ -60,12 +56,12 @@
       "date": "2026-12-09"
     },
     {
-      "repo": "fossasia/voxbento",
-      "number": 1463,
-      "state": "open",
-      "title": "fix(booth): restart transcription worker when rejoining live after portal restart (#1453)",
-      "url": "https://github.com/fossasia/voxbento/pull/1463",
-      "date": "2026-12-05"
+      "repo": "sickn33/agentic-awesome-skills",
+      "number": 2887,
+      "state": "merged",
+      "title": "fix(skill): add usage triggers to typescript-expert",
+      "url": "https://github.com/sickn33/agentic-awesome-skills/pull/2887",
+      "date": "2026-12-07"
     }
   ]
 }

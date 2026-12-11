@@ -122,7 +122,7 @@ function buildThemeAssets(themeName, C) {
       ["schemasense", 0, 862, 66],
       ["k2-vision", 0, 862, 146],
       ["resq-vault", 1, 862, 218],
-      ["fossasia", 1, 862, 272],
+      ["guardai", 1, 862, 272],
     ];
 
     const cHalf = pillHalf("koushik", 12);
@@ -166,7 +166,7 @@ function buildThemeAssets(themeName, C) {
       `<rect x="48.5" y="242.5" width="356" height="28" rx="14" fill="${C.surf}" stroke="${C.line}"/>` +
       `<circle class="ring" cx="65" cy="256.5" r="3.5" fill="none" stroke="${C.t}"/>` +
       `<circle cx="65" cy="256.5" r="3" fill="${C.t}"/>` +
-      `<text class="mono" x="78" y="260.5" font-size="11" fill="${C.s}">B.Tech Data Science @ KUCET · <tspan fill="${C.w}">FOSSASIA</tspan> Member</text>` +
+      `<text class="mono" x="78" y="260.5" font-size="11" fill="${C.s}">B.Tech Data Science @ KUCET · <tspan fill="${C.w}">Open-Source</tspan> Builder</text>` +
       `<g fill="none" stroke="${C.edge}" stroke-width="1">${edges.map((d) => `<path d="${d}"/>`).join("")}</g>` +
       `<g filter="url(#blur-${gid})">${pulses}</g>` +
       `<circle cx="${src[0]}" cy="${src[1]}" r="4" fill="${C.a}"/>` +
@@ -423,33 +423,33 @@ function buildThemeAssets(themeName, C) {
     "opensource.svg": bentoCard({
       uid: "oss",
       kicker: "UPSTREAM OPEN SOURCE",
-      title: "Agentic Skills & FOSSASIA",
+      title: "sickn33/agentic-awesome-skills",
       body: [
         `${o.skillsMergedPrs} landed PRs (${o.skillsDirectMergedPrs} direct + ${o.skillsConsolidatedMergedPrs} consolidated).`,
-        `${o.skillsMergedCount} skills + ${o.skillsCorrectionsCount} fixes; ${o.totalOpenUpstreamPrs} open FOSSASIA PRs.`,
+        `${o.skillsMergedCount} original skills + ${o.skillsCorrectionsCount} skill fixes merged.`,
       ],
       link: "sickn33/agentic-awesome-skills",
       stat: String(o.totalMergedUpstreamPrs),
       statLabel: "LANDED PRS",
       art: () => miniHubArt(),
       css: HUB_CSS,
-      label: `Open source contributions: ${o.totalMergedUpstreamPrs} landed PRs (${o.skillsMergedCount} skills and ${o.skillsCorrectionsCount} fixes) and ${o.totalOpenUpstreamPrs} open PRs in FOSSASIA.`,
+      label: `Open source contributions: ${o.totalMergedUpstreamPrs} landed PRs (${o.skillsMergedCount} skills and ${o.skillsCorrectionsCount} fixes) in agentic-awesome-skills.`,
     }),
     "now.svg": bentoCard({
       uid: "now",
-      kicker: "NOW · KUCET & FOSSASIA",
+      kicker: "NOW · KUCET & SYSTEMS",
       title: "B.Tech Data Science @ KUCET",
       body: [
-        "FOSSASIA Organization Member & CodeHeat Team.",
-        "Engineering verifiable AI, Rust/PyO3 & edge systems.",
+        "Building verifiable AI, Rust/PyO3 & edge systems.",
+        "Open-source verification & security contributor.",
       ],
       link: "koushik-katkam.github.io",
-      stat: "FOSS",
-      statLabel: "CODEHEAT MEMBER",
+      stat: "KUCET",
+      statLabel: "WARANGAL, IN",
       statSize: 30,
       art: () => miniMatrixArt(),
       css: MATRIX_CSS,
-      label: "Now: B.Tech Data Science student at KUCET and FOSSASIA organization member on the CodeHeat team.",
+      label: "Now: B.Tech Data Science student at KUCET building verifiable AI, Rust PyO3, and edge systems.",
     }),
     "btn-portfolio.svg": button("Portfolio"),
     "btn-github.svg": button("GitHub"),
