@@ -25,6 +25,9 @@ jobs:
         with:
           node-version: "22"
 
+      - name: Run telemetry & calendar regression tests
+        run: node --test scripts/telemetry.test.mjs
+
       - name: Rebuild SVGs and check for drift
         run: |
           node scripts/build-svgs.mjs

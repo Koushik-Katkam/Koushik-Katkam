@@ -1,10 +1,28 @@
 {
   "username": "Koushik-Katkam",
   "timezone": "Asia/Kolkata",
-  "updatedAt": "2026-12-11T10:34:56Z",
+  "updatedAt": "2026-12-11T10:42:44Z",
   "live": {
-    "syncedAt": "2026-12-11T10:34:56Z",
+    "syncedAt": "2026-12-11T10:42:44Z",
     "source": "GitHub REST and GraphQL APIs (public-only PR and repo filters)",
+    "freshness": {
+      "profile": {
+        "lastSuccessfulSync": "2026-12-11T10:42:44Z",
+        "status": "live"
+      },
+      "upstream": {
+        "lastSuccessfulSync": "2026-12-11T10:42:44Z",
+        "status": "live"
+      },
+      "contributions": {
+        "lastSuccessfulSync": "2026-12-11T10:42:44Z",
+        "status": "live"
+      },
+      "recentActivity": {
+        "lastSuccessfulSync": "2026-12-11T10:42:44Z",
+        "status": "live"
+      }
+    },
     "publicRepos": 16,
     "upstream": {
       "skillsRepo": "sickn33/agentic-awesome-skills",
@@ -27,7 +45,7 @@
       "longestStreak": 16,
       "currentStreak": 16,
       "weeks": [
-        "....000",
+        ".....00",
         "0000000",
         "0000000",
         "0000000",

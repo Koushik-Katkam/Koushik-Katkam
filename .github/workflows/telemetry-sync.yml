@@ -62,6 +62,9 @@ jobs:
             git checkout -B "$TARGET"
           fi
 
+      - name: Run telemetry regression tests
+        run: node --test scripts/telemetry.test.mjs
+
       - name: Fetch live GitHub telemetry & activity feed
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

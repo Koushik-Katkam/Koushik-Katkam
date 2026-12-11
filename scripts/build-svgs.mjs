@@ -367,21 +367,32 @@ function buildThemeAssets(themeName, C) {
     }
     legend += `<text class="mono" x="${W - 36}" y="176" font-size="10" fill="${C.m}" text-anchor="end">More</text>`;
 
+    const fresh = telemetry.live?.freshness?.contributions;
+    const syncDate = (fresh?.lastSuccessfulSync || telemetry.live?.syncedAt || telemetry.updatedAt || "").slice(0, 10);
+    const staleTag = fresh?.status === "stale-fallback" ? " · STALE" : "";
+    const scopeLabel =
+      (c.restrictedContributionsCount || 0) > 0
+        ? `${c.publicContributionsCount ?? c.total} public + ${c.restrictedContributionsCount} private anonymized`
+        : `${c.total} public only`;
+    const footerLeft = syncDate
+      ? `github.com/${telemetry.username} · ${scopeLabel} · synced ${syncDate}`
+      : `github.com/${telemetry.username} · ${scopeLabel}`;
+
     const windowLabel =
-      c.windowStart && c.windowEnd ? `${c.windowStart} .. ${c.windowEnd} · IST` : "LAST 365 DAYS";
+      c.windowStart && c.windowEnd ? `${c.windowStart} .. ${c.windowEnd} · 365D IST${staleTag}` : "LAST 365 DAYS";
     const statsLine = `${c.total} CONTRIBUTIONS · ${c.activeDays} ACTIVE DAYS · ${c.longestStreak}D STREAK`;
     const body =
       surface(W, H, [420, 100, 320], uid) +
       `<text class="mono" x="34" y="38" font-size="11" fill="${C.s}" letter-spacing=".08em">CONTRIBUTION LOG · ${esc(windowLabel)}</text>` +
       `<text class="mono" x="${W - 34}" y="38" font-size="11" fill="${C.w}" text-anchor="end" letter-spacing=".06em">${esc(statsLine)}</text>` +
       cells +
-      `<text class="mono" x="34" y="176" font-size="10" fill="${C.m}">github.com/${esc(telemetry.username)}</text>` +
+      `<text class="mono" x="34" y="176" font-size="10" fill="${C.m}">${esc(footerLeft)}</text>` +
       legend;
 
     return svgDoc(
       W,
       H,
-      `GitHub contribution heatmap (${windowLabel}): ${c.total} contributions across ${c.activeDays} active days, ${c.longestStreak}-day longest streak.`,
+      `GitHub contribution heatmap (${windowLabel}): ${c.total} contributions (${scopeLabel}) across ${c.activeDays} active days, ${c.longestStreak}-day longest streak.`,
       "",
       body
     );

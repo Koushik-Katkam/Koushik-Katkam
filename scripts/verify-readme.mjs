@@ -1,8 +1,10 @@
 // Validates README.md integrity: zero emojis, zero legacy username URLs, stack-checked HTML
-// nesting, <picture> dark/light theme parity, directory parity, strict XML parsing on SVGs,
-// animated WebP RIFF/VP8X/ANIM/ANMF chunk decoding, telemetry schema provenance invariants,
-// activity marker ordering/content, and optional `--check-links` live GitHub/HTTP checks.
+// nesting, <picture> dark/light theme parity, directory parity, standards-compliant XML parsing
+// (via Python stdlib xml.etree.ElementTree when available + strict fallback), animated WebP
+// RIFF/VP8X/ANIM/ANMF chunk decoding, exact 365-day calendar cell parity, per-group freshness
+// schema invariants, activity marker ordering/content, and `--check-links` GitHub API checks.
 import { readFileSync, existsSync, readdirSync } from "node:fs";
+import { spawnSync } from "node:child_process";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -10,9 +12,16 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const README_PATH = join(ROOT, "README.md");
 const TELEMETRY_PATH = join(ROOT, "data", "telemetry.json");
 const CHECK_LINKS = process.argv.includes("--check-links");
+const CHECK_EXTERNAL = process.argv.includes("--check-external");
 
 const readme = readFileSync(README_PATH, "utf8");
 const errors = [];
+
+function diffDaysYmd(a, b) {
+  const [ya, ma, da] = a.split("-").map(Number);
+  const [yb, mb, db] = b.split("-").map(Number);
+  return Math.round((Date.UTC(yb, mb - 1, db) - Date.UTC(ya, ma - 1, da)) / 86400000);
+}
 
 function stripFencedCodeBlocks(md) {
   return md.replace(/```[\s\S]*?```/g, "");
@@ -44,53 +53,9 @@ function validateHtmlNesting(htmlText, tagsToCheck) {
   }
 }
 
-function validateXmlSvg(rel, svg) {
-  // Reject bare unescaped '&' outside valid XML entities or <style> CSS
-  const noStyle = svg.replace(/<style>[\s\S]*?<\/style>/g, "");
-  const bareAmp = noStyle.match(/&(?!amp;|lt;|gt;|quot;|apos;|#\d+;|#x[0-9a-fA-F]+;)/);
-  if (bareAmp) {
-    errors.push(`Unescaped '&' in XML SVG ${rel}`);
-  }
-
-  const stack = [];
-  let rootTagCount = 0;
-  const xmlTagRe = /<(\/?)([a-zA-Z_:][\w:.-]*)((?:\s+[^<>"]*?(?:"[^"]*"|'[^']*'))*\s*)(\/?)>/g;
-  let lastIndex = 0;
-  let matchedAny = false;
-
-  for (const m of svg.matchAll(xmlTagRe)) {
-    matchedAny = true;
-    const between = svg.slice(lastIndex, m.index);
-    if (/[<>]/.test(between)) {
-      errors.push(`Malformed stray '<' or '>' in XML SVG ${rel}`);
-      return;
-    }
-    lastIndex = m.index + m[0].length;
-    const isClose = m[1] === "/";
-    const tagName = m[2];
-    const selfClose = m[4] === "/";
-
-    if (!isClose) {
-      if (stack.length === 0) rootTagCount += 1;
-      if (!selfClose) stack.push(tagName);
-    } else {
-      const top = stack.pop();
-      if (top !== tagName) {
-        errors.push(`Malformed XML in ${rel}: expected </${top || "none"}>, got </${tagName}>`);
-        return;
-      }
-    }
-  }
-
-  const trailing = svg.slice(lastIndex);
-  if (!matchedAny || /[<>]/.test(trailing)) {
-    errors.push(`Malformed XML root or trailing brackets in ${rel}`);
-  }
-  if (stack.length > 0) {
-    errors.push(`Unclosed XML tags in ${rel}: ${stack.join(", ")}`);
-  }
-  if (rootTagCount !== 1 || !svg.trimStart().startsWith("<svg ")) {
-    errors.push(`Expected single <svg> root element in ${rel}`);
+function validateSvgMetadata(rel, svg) {
+  if (!svg.trimStart().startsWith("<svg ")) {
+    errors.push(`Expected <svg> root element in ${rel}`);
   }
   if (!/viewBox="\d+\s+\d+\s+\d+\s+\d+"/.test(svg)) {
     errors.push(`Missing valid viewBox attribute in ${rel}`);
@@ -98,6 +63,27 @@ function validateXmlSvg(rel, svg) {
   if (!/role="img"/.test(svg) || !/aria-label="[^"]+"/.test(svg)) {
     errors.push(`Missing role="img" or aria-label in ${rel}`);
   }
+}
+
+function validateSvgsWithPythonXml(fullPaths) {
+  if (fullPaths.length === 0) return;
+  const pyCode = [
+    "import sys, xml.etree.ElementTree as ET",
+    "for p in sys.argv[1:]:",
+    "  root = ET.parse(p).getroot()",
+    "  if not root.tag.endswith('svg'): sys.exit(f'Root not svg: {p}')",
+  ].join("\n");
+
+  for (const bin of ["python3", "python"]) {
+    const probe = spawnSync(bin, ["-c", "import xml.etree.ElementTree"], { encoding: "utf8" });
+    if (probe.error || probe.status !== 0) continue;
+    const res = spawnSync(bin, ["-c", pyCode, ...fullPaths], { encoding: "utf8" });
+    if (res.status !== 0) {
+      errors.push(`XML parser (${bin} xml.etree.ElementTree) failed: ${(res.stderr || res.stdout || "").trim()}`);
+    }
+    return;
+  }
+  errors.push("Could not locate a working python3 or python interpreter for compliant XML parsing of SVGs.");
 }
 
 function validateAnimatedWebp(rel, buf) {
@@ -220,6 +206,7 @@ if (assetRefs.size === 0) {
   errors.push("Expected local assets referenced in README.md, found none.");
 }
 
+const svgPathsToParse = [];
 for (const rel of assetRefs) {
   const full = join(ROOT, rel);
   if (!existsSync(full)) {
@@ -227,17 +214,26 @@ for (const rel of assetRefs) {
     continue;
   }
   if (rel.endsWith(".svg")) {
-    validateXmlSvg(rel, readFileSync(full, "utf8"));
+    svgPathsToParse.push(full);
+    validateSvgMetadata(rel, readFileSync(full, "utf8"));
   } else if (rel.endsWith(".webp")) {
     validateAnimatedWebp(rel, readFileSync(full));
   }
 }
+validateSvgsWithPythonXml(svgPathsToParse);
 
-// 7. Validate telemetry.json provenance schema & invariants
+// 7. Validate telemetry.json provenance schema, freshness groups, and exact 365-day cell parity
 const telemetry = JSON.parse(readFileSync(TELEMETRY_PATH, "utf8"));
 if (!telemetry.live || !telemetry.verifiedManual || !telemetry.projectBenchmarks) {
   errors.push("data/telemetry.json must separate live, verifiedManual, and projectBenchmarks.");
 } else {
+  const f = telemetry.live.freshness;
+  for (const group of ["profile", "upstream", "contributions", "recentActivity"]) {
+    const entry = f?.[group];
+    if (!entry?.lastSuccessfulSync || !["live", "stale-fallback"].includes(entry?.status)) {
+      errors.push(`telemetry.json live.freshness.${group} missing valid lastSuccessfulSync/status`);
+    }
+  }
   const u = telemetry.live.upstream;
   if (u.skillsMergedPrs !== u.skillsDirectMergedPrs + u.skillsConsolidatedMergedPrs) {
     errors.push("telemetry.json PR sum invariant violated: skillsMergedPrs !== direct + consolidated");
@@ -245,8 +241,17 @@ if (!telemetry.live || !telemetry.verifiedManual || !telemetry.projectBenchmarks
   const c = telemetry.live.contributions;
   if (!c?.windowStart || !c?.windowEnd || !Array.isArray(c.weeks) || c.weeks.length === 0) {
     errors.push("telemetry.json missing explicit contribution date bounds or weeks.");
-  } else if (c.weeks.some((w) => !/^[0-4.]{7}$/.test(w))) {
-    errors.push("telemetry.json contribution week contains invalid cell symbol or length !== 7.");
+  } else {
+    if (c.weeks.some((w) => !/^[0-4.]{7}$/.test(w))) {
+      errors.push("telemetry.json contribution week contains invalid cell symbol or length !== 7.");
+    }
+    const expectedDays = diffDaysYmd(c.windowStart, c.windowEnd) + 1;
+    const populatedCells = c.weeks.join("").replace(/\./g, "").length;
+    if (expectedDays !== 365 || populatedCells !== expectedDays) {
+      errors.push(
+        `telemetry.json calendar window mismatch: expectedDays=${expectedDays} (must be 365), populatedCells=${populatedCells}`
+      );
+    }
   }
   for (const [k, item] of Object.entries(telemetry.projectBenchmarks)) {
     if (!item?.sourceUrl || !item?.verifiedAt || !item?.limitation) {
@@ -277,31 +282,75 @@ for (const m of readme.matchAll(/href="([^"]*)"/g)) {
 async function checkLiveLinks() {
   const token = process.env.GITHUB_TOKEN || process.env.GH_TOKEN || "";
   const ghUrls = [...new Set(allUrls.filter((u) => u.startsWith("https://github.com/")))];
+  const headers = { Accept: "application/vnd.github+json", "User-Agent": "Koushik-Katkam-Verify" };
+  if (token) headers.Authorization = `Bearer ${token}`;
+
   let checked = 0;
   for (const url of ghUrls) {
-    const clean = url.split("?")[0].replace(/\/(wiki|releases\/tag\/.*)$/, "");
+    const clean = url.split("?")[0];
     const parts = clean.replace("https://github.com/", "").split("/").filter(Boolean);
     if (parts.length < 1) continue;
-    let apiUrl = null;
-    if (parts.length === 1) apiUrl = `https://api.github.com/users/${parts[0]}`;
-    else if (parts.length === 2 && parts[1] !== "pulls") apiUrl = `https://api.github.com/repos/${parts[0]}/${parts[1]}`;
-    else if (parts.length === 4 && parts[2] === "pull") apiUrl = `https://api.github.com/repos/${parts[0]}/${parts[1]}/pulls/${parts[3]}`;
-    if (!apiUrl) continue;
 
-    const headers = { Accept: "application/vnd.github+json", "User-Agent": "Koushik-Katkam-Verify" };
-    if (token) headers.Authorization = `Bearer ${token}`;
-    const res = await fetch(apiUrl, { headers });
-    if (!res.ok) {
-      errors.push(`Live GitHub link check failed (${res.status}) for ${url} -> ${apiUrl}`);
+    if (parts.length === 1) {
+      const res = await fetch(`https://api.github.com/users/${parts[0]}`, { headers });
+      if (!res.ok) errors.push(`GitHub user link failed (${res.status}): ${url}`);
+      checked += 1;
+    } else if (parts.length === 2 && parts[1] !== "pulls") {
+      const res = await fetch(`https://api.github.com/repos/${parts[0]}/${parts[1]}`, { headers });
+      if (!res.ok) errors.push(`GitHub repo link failed (${res.status}): ${url}`);
+      checked += 1;
+    } else if (parts.length === 3 && parts[2] === "wiki") {
+      const repoRes = await fetch(`https://api.github.com/repos/${parts[0]}/${parts[1]}`, { headers });
+      if (!repoRes.ok) {
+        errors.push(`GitHub wiki repo failed (${repoRes.status}): ${url}`);
+      } else {
+        const repoJson = await repoRes.json();
+        if (!repoJson.has_wiki) {
+          errors.push(`GitHub repo has_wiki=false for linked wiki: ${url}`);
+        } else {
+          const wikiRes = await fetch(url, { method: "HEAD", redirect: "manual" });
+          if (wikiRes.status !== 200) {
+            errors.push(`GitHub wiki page did not return 200 OK (got ${wikiRes.status}): ${url}`);
+          }
+        }
+      }
+      checked += 1;
+    } else if (parts.length === 5 && parts[2] === "releases" && parts[3] === "tag") {
+      const tag = parts[4];
+      const res = await fetch(
+        `https://api.github.com/repos/${parts[0]}/${parts[1]}/releases/tags/${encodeURIComponent(tag)}`,
+        { headers }
+      );
+      if (!res.ok) errors.push(`GitHub release tag link failed (${res.status}): ${url}`);
+      checked += 1;
+    } else if (parts.length === 4 && parts[2] === "pull") {
+      const res = await fetch(`https://api.github.com/repos/${parts[0]}/${parts[1]}/pulls/${parts[3]}`, { headers });
+      if (!res.ok) errors.push(`GitHub PR link failed (${res.status}): ${url}`);
+      checked += 1;
     }
-    checked += 1;
   }
+
+  if (CHECK_EXTERNAL) {
+    const extUrls = [...new Set(allUrls.filter((u) => u.startsWith("https://") && !u.startsWith("https://github.com/")))];
+    for (const url of extUrls) {
+      try {
+        const res = await fetch(url, {
+          method: "HEAD",
+          headers: { "User-Agent": "Mozilla/5.0 (compatible; LinkChecker/1.0)" },
+        });
+        console.log(`[external] ${res.status} ${url}`);
+      } catch (err) {
+        console.warn(`[external error] ${url}: ${err.message}`);
+      }
+    }
+  }
+
   return checked;
 }
 
 if (CHECK_LINKS) {
   const checked = await checkLiveLinks();
-  console.log(`Live checked ${checked} GitHub API target URLs.`);
+  console.log(`Live checked ${checked} GitHub targets (users, repos, PRs, wikis, and release tags).`);
 }
 
 if (errors.length > 0) {
@@ -310,5 +359,5 @@ if (errors.length > 0) {
 }
 
 console.log(
-  `Verified README.md cleanly (${assetRefs.size} assets across dual themes/media, strict XML/WebP chunks, stacked HTML nesting, 0 emojis, 0 malformed links).`
+  `Verified README.md cleanly (${assetRefs.size} assets across dual themes/media, W3C XML parsed SVGs, WebP chunks, exact 365-day calendar, stacked HTML nesting, 0 emojis, 0 malformed links).`
 );

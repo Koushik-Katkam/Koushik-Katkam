@@ -4,14 +4,14 @@
 // and injects <!--START_SECTION:activity--> into README.md.
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const DATA_PATH = join(ROOT, "data", "telemetry.json");
 const README_PATH = join(ROOT, "README.md");
 const TOKEN = process.env.GITHUB_TOKEN || process.env.GH_TOKEN || "";
 
-const LEVEL_MAP = {
+export const LEVEL_MAP = {
   NONE: "0",
   FIRST_QUARTILE: "1",
   SECOND_QUARTILE: "2",
@@ -19,7 +19,7 @@ const LEVEL_MAP = {
   FOURTH_QUARTILE: "4",
 };
 
-function formatDateInTimeZone(date, timeZone) {
+export function formatDateInTimeZone(date, timeZone) {
   return new Intl.DateTimeFormat("en-CA", {
     timeZone,
     year: "numeric",
@@ -28,13 +28,13 @@ function formatDateInTimeZone(date, timeZone) {
   }).format(date);
 }
 
-function addDaysYmd(ymd, deltaDays) {
+export function addDaysYmd(ymd, deltaDays) {
   const [y, m, d] = ymd.split("-").map(Number);
   const dt = new Date(Date.UTC(y, m - 1, d + deltaDays));
   return dt.toISOString().slice(0, 10);
 }
 
-function diffDaysYmd(a, b) {
+export function diffDaysYmd(a, b) {
   const [ya, ma, da] = a.split("-").map(Number);
   const [yb, mb, db] = b.split("-").map(Number);
   const ta = Date.UTC(ya, ma - 1, da);
@@ -66,7 +66,7 @@ function getTimeZoneOffsetMs(date, timeZone) {
   return asUtc - Math.floor(date.getTime() / 1000) * 1000;
 }
 
-function tzBoundaryIso(ymd, timeZone, endOfDay = false) {
+export function tzBoundaryIso(ymd, timeZone, endOfDay = false) {
   const [y, m, d] = ymd.split("-").map(Number);
   const approxUtc = new Date(
     Date.UTC(y, m - 1, d, endOfDay ? 23 : 0, endOfDay ? 59 : 0, endOfDay ? 59 : 0)
@@ -76,6 +76,117 @@ function tzBoundaryIso(ymd, timeZone, endOfDay = false) {
   const offset2 = getTimeZoneOffsetMs(adjusted, timeZone);
   const exact = new Date(approxUtc.getTime() - offset2);
   return exact.toISOString().replace(/\.\d{3}Z$/, "Z");
+}
+
+export function extractTargetPrNumbers(body, selfPrNumber) {
+  const nums = new Set();
+  for (const m of String(body || "").matchAll(/#(\d+)|\/pull\/(\d+)/g)) {
+    const n = Number(m[1] || m[2]);
+    if (Number.isInteger(n) && n > 0 && n !== selfPrNumber) {
+      nums.add(n);
+    }
+  }
+  return [...nums];
+}
+
+export function buildCalendarStats(cal, { windowStart, windowEnd, timeZone, restrictedCount = 0 }) {
+  if (!cal || !Array.isArray(cal.weeks) || cal.weeks.length === 0) {
+    throw new Error("Invalid contributionCalendar payload.");
+  }
+
+  const days = [];
+  const weeks = [];
+
+  for (const week of cal.weeks) {
+    const slots = [".", ".", ".", ".", ".", ".", "."];
+    let hasInWindowDay = false;
+
+    for (const day of week.contributionDays || []) {
+      if (
+        typeof day.date !== "string" ||
+        typeof day.weekday !== "number" ||
+        day.weekday < 0 ||
+        day.weekday > 6
+      ) {
+        throw new Error(`Invalid contribution day payload: ${JSON.stringify(day)}`);
+      }
+      // Strictly clip returned calendar days to the declared rolling window [windowStart, windowEnd]
+      // so timezone boundary shifts cannot inflate 365 days into 366 cells.
+      if (day.date < windowStart || day.date > windowEnd) {
+        continue;
+      }
+      hasInWindowDay = true;
+      slots[day.weekday] = LEVEL_MAP[day.contributionLevel] || "0";
+      days.push({
+        date: day.date,
+        count: Number(day.contributionCount) || 0,
+      });
+    }
+
+    if (hasInWindowDay) {
+      weeks.push(slots.join(""));
+    }
+  }
+
+  const expectedDays = diffDaysYmd(windowStart, windowEnd) + 1;
+  if (days.length !== expectedDays) {
+    throw new Error(`Expected ${expectedDays} calendar days in [${windowStart}, ${windowEnd}], got ${days.length}.`);
+  }
+
+  days.sort((a, b) => a.date.localeCompare(b.date));
+
+  let total = 0;
+  let activeDays = 0;
+  let longestStreak = 0;
+  let running = 0;
+  let prevDate = null;
+
+  for (const day of days) {
+    total += day.count;
+    if (day.count > 0) {
+      activeDays += 1;
+      if (prevDate && diffDaysYmd(prevDate, day.date) === 1) {
+        running += 1;
+      } else {
+        running = 1;
+      }
+      if (running > longestStreak) longestStreak = running;
+    } else {
+      running = 0;
+    }
+    prevDate = day.date;
+  }
+
+  // Compute current streak without breaking on an incomplete current day in target timezone.
+  let idx = days.length - 1;
+  if (idx >= 0 && days[idx].date === windowEnd && days[idx].count === 0) {
+    idx -= 1;
+  }
+
+  let currentStreak = 0;
+  let expectedDate = idx >= 0 ? days[idx].date : null;
+  while (idx >= 0 && days[idx].count > 0 && days[idx].date === expectedDate) {
+    currentStreak += 1;
+    expectedDate = addDaysYmd(days[idx].date, -1);
+    idx -= 1;
+  }
+
+  const safeRestrictedCount = Number(restrictedCount) || 0;
+  const publicContributionsCount = Math.max(0, total - safeRestrictedCount);
+
+  return {
+    windowStart,
+    windowEnd,
+    timezone: timeZone,
+    scope: safeRestrictedCount > 0 ? "public-plus-restricted-account-setting" : "public-only",
+    publicContributionsCount,
+    restrictedContributionsCount: safeRestrictedCount,
+    total,
+    activeDays,
+    longestStreak,
+    currentStreak,
+    weeks,
+  };
 }
 
 async function ghJson(url, opts = {}) {
@@ -122,17 +233,6 @@ async function searchPrs(q, perPage = 1, page = 1) {
     throw new Error(`Incomplete search results reported by GitHub for query: ${q}`);
   }
   return data;
-}
-
-function extractTargetPrNumbers(body, selfPrNumber) {
-  const nums = new Set();
-  for (const m of String(body || "").matchAll(/#(\d+)|\/pull\/(\d+)/g)) {
-    const n = Number(m[1] || m[2]);
-    if (Number.isInteger(n) && n > 0 && n !== selfPrNumber) {
-      nums.add(n);
-    }
-  }
-  return [...nums];
 }
 
 async function fetchAllPrCommentsGraphql(prId, initialComments) {
@@ -379,90 +479,12 @@ async function getContributionCalendar(username, timeZone) {
 
   const data = await ghGraphql(query, { login: username, from: fromIso, to: toIso });
   const cc = data?.user?.contributionsCollection;
-  const cal = cc?.contributionCalendar;
-  if (!cal || !Array.isArray(cal.weeks) || cal.weeks.length === 0) {
-    throw new Error("Invalid contributionCalendar payload from GraphQL.");
-  }
-
-  const days = [];
-  const weeks = [];
-
-  for (const week of cal.weeks) {
-    const slots = [".", ".", ".", ".", ".", ".", "."];
-    for (const day of week.contributionDays || []) {
-      if (
-        typeof day.date !== "string" ||
-        typeof day.weekday !== "number" ||
-        day.weekday < 0 ||
-        day.weekday > 6
-      ) {
-        throw new Error(`Invalid contribution day payload: ${JSON.stringify(day)}`);
-      }
-      slots[day.weekday] = LEVEL_MAP[day.contributionLevel] || "0";
-      days.push({
-        date: day.date,
-        count: Number(day.contributionCount) || 0,
-      });
-    }
-    weeks.push(slots.join(""));
-  }
-
-  if (days.length === 0) {
-    throw new Error("Contribution calendar returned zero days.");
-  }
-
-  days.sort((a, b) => a.date.localeCompare(b.date));
-
-  let activeDays = 0;
-  let longestStreak = 0;
-  let running = 0;
-  let prevDate = null;
-
-  for (const day of days) {
-    if (day.count > 0) {
-      activeDays += 1;
-      if (prevDate && diffDaysYmd(prevDate, day.date) === 1) {
-        running += 1;
-      } else {
-        running = 1;
-      }
-      if (running > longestStreak) longestStreak = running;
-    } else {
-      running = 0;
-    }
-    prevDate = day.date;
-  }
-
-  // Compute current streak without penalizing an incomplete current day in target timezone.
-  let idx = days.length - 1;
-  if (idx >= 0 && days[idx].date === windowEnd && days[idx].count === 0) {
-    idx -= 1;
-  }
-
-  let currentStreak = 0;
-  let expectedDate = idx >= 0 ? days[idx].date : null;
-  while (idx >= 0 && days[idx].count > 0 && days[idx].date === expectedDate) {
-    currentStreak += 1;
-    expectedDate = addDaysYmd(days[idx].date, -1);
-    idx -= 1;
-  }
-
-  const restrictedCount = Number(cc.restrictedContributionsCount) || 0;
-  const publicContributionsCount = Math.max(0, (Number(cal.totalContributions) || 0) - restrictedCount);
-
-  return {
+  return buildCalendarStats(cc?.contributionCalendar, {
     windowStart,
     windowEnd,
-    timezone: timeZone,
-    scope: restrictedCount > 0 ? "public-plus-restricted-account-setting" : "public-only",
-    publicContributionsCount,
-    restrictedContributionsCount: restrictedCount,
-    total: Number(cal.totalContributions) || 0,
-    activeDays,
-    longestStreak,
-    currentStreak,
-    weeks,
-  };
+    timeZone,
+    restrictedCount: cc?.restrictedContributionsCount || 0,
+  });
 }
 
 function repoFromApiUrl(apiRepoUrl) {
@@ -544,7 +566,7 @@ async function main() {
       safeFetch("contribution calendar", () => getContributionCalendar(username, timeZone)),
     ]);
 
-  const allSucceeded = [
+  const anySucceeded = [
     userRes,
     mergedRes,
     openRes,
@@ -553,12 +575,14 @@ async function main() {
     consolidatedRes,
     calendarRes,
   ].some((r) => r.ok);
-  if (!allSucceeded) {
+  if (!anySucceeded) {
     throw new Error("All telemetry API requests failed; aborting without modifying telemetry.json.");
   }
 
+  const nowIso = new Date().toISOString().replace(/\.\d{3}Z$/, "Z");
   const prevLive = prev.live;
   const prevUpstream = prevLive.upstream;
+  const prevFreshness = prevLive.freshness || {};
 
   const skillsDirectMergedPrs = mergedRes.ok
     ? mergedRes.value.total_count
@@ -580,6 +604,7 @@ async function main() {
   });
 
   let nextActivity = prevLive.recentActivity;
+  const activityFresh = latestMergedRes.ok && latestOpenRes.ok && consolidatedRes.ok;
   if (latestMergedRes.ok || latestOpenRes.ok || consolidatedRes.ok) {
     const directMergedItems = latestMergedRes.ok
       ? (latestMergedRes.value.items || []).map((i) => mapPr(i, "merged"))
@@ -597,8 +622,37 @@ async function main() {
     }
   }
 
+  const upstreamFresh = mergedRes.ok && openRes.ok && consolidatedRes.ok;
+  const fallbackSync = prevLive.syncedAt || prev.updatedAt;
+  const freshness = {
+    profile: {
+      lastSuccessfulSync: userRes.ok ? nowIso : prevFreshness.profile?.lastSuccessfulSync || fallbackSync,
+      status: userRes.ok ? "live" : "stale-fallback",
+    },
+    upstream: {
+      lastSuccessfulSync: upstreamFresh
+        ? nowIso
+        : prevFreshness.upstream?.lastSuccessfulSync || fallbackSync,
+      status: upstreamFresh ? "live" : "stale-fallback",
+    },
+    contributions: {
+      lastSuccessfulSync: calendarRes.ok
+        ? nowIso
+        : prevFreshness.contributions?.lastSuccessfulSync || fallbackSync,
+      status: calendarRes.ok ? "live" : "stale-fallback",
+    },
+    recentActivity: {
+      lastSuccessfulSync: activityFresh
+        ? nowIso
+        : prevFreshness.recentActivity?.lastSuccessfulSync || fallbackSync,
+      status: activityFresh ? "live" : "stale-fallback",
+    },
+  };
+
   const nextLive = {
-    ...prevLive,
+    syncedAt: nowIso,
+    source: prevLive.source,
+    freshness,
     publicRepos: userRes.ok ? userRes.value.public_repos : prevLive.publicRepos,
     upstream: {
       ...prevUpstream,
@@ -613,14 +667,24 @@ async function main() {
     recentActivity: nextActivity,
   };
 
-  const prevComparable = JSON.stringify({ ...prev, updatedAt: "", live: { ...prevLive, syncedAt: "" } });
-  const nextComparable = JSON.stringify({ ...prev, updatedAt: "", live: { ...nextLive, syncedAt: "" } });
+  const stripTimestamps = (doc) =>
+    JSON.stringify({
+      ...doc,
+      updatedAt: "",
+      live: {
+        ...doc.live,
+        syncedAt: "",
+        freshness: Object.fromEntries(
+          Object.entries(doc.live.freshness || {}).map(([k, v]) => [k, { ...v, lastSuccessfulSync: "" }])
+        ),
+      },
+    });
 
+  const dataOrStatusChanged = stripTimestamps(prev) !== stripTimestamps({ ...prev, live: nextLive });
   let effectiveSyncedAt = prevLive.syncedAt || prev.updatedAt;
-  if (prevComparable !== nextComparable) {
-    const nowIso = new Date().toISOString().replace(/\.\d{3}Z$/, "Z");
+
+  if (dataOrStatusChanged) {
     effectiveSyncedAt = nowIso;
-    nextLive.syncedAt = nowIso;
     const nextDoc = {
       ...prev,
       updatedAt: nowIso,
@@ -638,7 +702,11 @@ async function main() {
   }
 }
 
-main().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+const isEntrypoint =
+  process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
+if (isEntrypoint) {
+  main().catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });
+}
