@@ -6,6 +6,10 @@ on:
   pull_request:
     branches: [main]
 
+concurrency:
+  group: readme-ci-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
@@ -26,5 +30,7 @@ jobs:
           node scripts/build-svgs.mjs
           git diff --exit-code assets/
 
-      - name: Verify README integrity and SVG metadata
-        run: node scripts/verify-readme.mjs
+      - name: Verify README integrity, XML/WebP structure, and GitHub targets
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/verify-readme.mjs --check-links

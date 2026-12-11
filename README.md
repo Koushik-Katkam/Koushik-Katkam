@@ -18,7 +18,7 @@
 </p>
 
 > [!NOTE]
-> Telemetry metrics, contribution calendar, and the live activity feed below are synced every 12 hours via self-hosted GitHub Actions (`data/telemetry.json`) without third-party stat proxies.
+> Live GitHub PR metrics, contribution calendar (`Asia/Kolkata`), and the activity feed below are synced every 12 hours into `data/telemetry.json` (`live`) without external stat proxies; individual skill totals (`verifiedManual`) and project test benchmarks (`projectBenchmarks`) are tracked separately with source references and scope notes.
 
 ---
 

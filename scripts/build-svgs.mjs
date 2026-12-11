@@ -328,7 +328,16 @@ function buildThemeAssets(themeName, C) {
   }
 
   function heatmapCard() {
-    const c = telemetry.contributions || { total: 0, activeDays: 0, longestStreak: 0, currentStreak: 0, weeks: [] };
+    const c = telemetry.live?.contributions || {
+      windowStart: "",
+      windowEnd: "",
+      timezone: "Asia/Kolkata",
+      total: 0,
+      activeDays: 0,
+      longestStreak: 0,
+      currentStreak: 0,
+      weeks: [],
+    };
     const W = 840;
     const H = 196;
     const uid = "heat";
@@ -343,6 +352,7 @@ function buildThemeAssets(themeName, C) {
     let cells = "";
     weeks.forEach((wStr, wi) => {
       for (let di = 0; di < wStr.length; di++) {
+        if (wStr[di] === ".") continue;
         const lvl = Number(wStr[di]) || 0;
         const x = (x0 + wi * step).toFixed(1);
         const y = (y0 + di * step).toFixed(1);
@@ -357,10 +367,12 @@ function buildThemeAssets(themeName, C) {
     }
     legend += `<text class="mono" x="${W - 36}" y="176" font-size="10" fill="${C.m}" text-anchor="end">More</text>`;
 
+    const windowLabel =
+      c.windowStart && c.windowEnd ? `${c.windowStart} .. ${c.windowEnd} · IST` : "LAST 365 DAYS";
     const statsLine = `${c.total} CONTRIBUTIONS · ${c.activeDays} ACTIVE DAYS · ${c.longestStreak}D STREAK`;
     const body =
       surface(W, H, [420, 100, 320], uid) +
-      `<text class="mono" x="34" y="38" font-size="11" fill="${C.s}" letter-spacing=".08em">CONTRIBUTION LOG · LAST 365 DAYS</text>` +
+      `<text class="mono" x="34" y="38" font-size="11" fill="${C.s}" letter-spacing=".08em">CONTRIBUTION LOG · ${esc(windowLabel)}</text>` +
       `<text class="mono" x="${W - 34}" y="38" font-size="11" fill="${C.w}" text-anchor="end" letter-spacing=".06em">${esc(statsLine)}</text>` +
       cells +
       `<text class="mono" x="34" y="176" font-size="10" fill="${C.m}">github.com/${esc(telemetry.username)}</text>` +
@@ -369,14 +381,15 @@ function buildThemeAssets(themeName, C) {
     return svgDoc(
       W,
       H,
-      `GitHub contribution heatmap: ${c.total} contributions across ${c.activeDays} active days, ${c.longestStreak}-day longest streak.`,
+      `GitHub contribution heatmap (${windowLabel}): ${c.total} contributions across ${c.activeDays} active days, ${c.longestStreak}-day longest streak.`,
       "",
       body
     );
   }
 
-  const o = telemetry.opensource;
-  const p = telemetry.projects;
+  const o = telemetry.live.upstream;
+  const m = telemetry.verifiedManual;
+  const p = telemetry.projectBenchmarks;
 
   const files = {
     "banner.svg": banner(),
@@ -390,26 +403,26 @@ function buildThemeAssets(themeName, C) {
         "ECDSA class packs, Clerk auth & AES-256-GCM backups.",
       ],
       link: "K-Squared-Face-Recognition",
-      stat: String(p.k2BackendTests),
-      statLabel: "BACKEND TESTS",
+      stat: String(p.k2BackendTests.value),
+      statLabel: p.k2BackendTests.unit,
       art: () => miniMatrixArt(),
       css: MATRIX_CSS,
-      label: `K squared Classroom Attendance System, ${p.k2BackendTests} backend tests passing.`,
+      label: `K squared Classroom Attendance System, ${p.k2BackendTests.value} backend tests passing.`,
     }),
     "schemasense.svg": bentoCard({
       uid: "ss",
       kicker: "DATA GOVERNANCE · PYTHON + RUST",
       title: "SchemaSense",
       body: [
-        `${p.schemaSenseStates}-state LangGraph database governance agent.`,
+        `${p.schemaSenseStates.value}-state LangGraph database governance agent.`,
         "PyO3 Rust/Python AST SQLGuard read-only boundary.",
       ],
       link: "schemasense",
-      stat: String(p.schemaSenseStates),
-      statLabel: "AGENT STATES",
+      stat: String(p.schemaSenseStates.value),
+      statLabel: p.schemaSenseStates.unit,
       art: (id) => miniTreeArt(id),
       css: TREE_CSS,
-      label: `SchemaSense, ${p.schemaSenseStates} agent states with Python AST and Rust PyO3 SQLGuard.`,
+      label: `SchemaSense, ${p.schemaSenseStates.value} agent states with Python AST and Rust PyO3 SQLGuard.`,
     }),
     "resq.svg": bentoCard({
       uid: "resq",
@@ -420,11 +433,11 @@ function buildThemeAssets(themeName, C) {
         "On-device AES-256-GCM vault & legal workflows.",
       ],
       link: "Vyshuuu-Women-Safety",
-      stat: String(p.resqTests),
-      statLabel: "PASSING TESTS",
+      stat: String(p.resqTests.value),
+      statLabel: p.resqTests.unit,
       art: (id) => miniCorridorArt(id),
       css: CORRIDOR_CSS,
-      label: `ResQ women's safety platform, ${p.resqTests} passing tests, co-authored with Vyshnavi Nagavelli.`,
+      label: `ResQ women's safety platform, ${p.resqTests.value} passing tests, co-authored with Vyshnavi Nagavelli.`,
     }),
     "guardai.svg": bentoCard({
       uid: "ga",
@@ -435,11 +448,11 @@ function buildThemeAssets(themeName, C) {
         "Pinned-IP SSRF defense & 3D WebGL threat globe.",
       ],
       link: "guardai-six.vercel.app",
-      stat: String(p.guardaiVitest),
-      statLabel: "VITEST TESTS",
+      stat: String(p.guardaiVitest.value),
+      statLabel: p.guardaiVitest.unit,
       art: () => miniRadarArt(),
       css: RADAR_CSS,
-      label: `GuardAI cybersecurity platform, ${p.guardaiVitest} Vitest tests and 11 Playwright E2E tests.`,
+      label: `GuardAI cybersecurity platform, ${p.guardaiVitest.value} Vitest tests and 11 Playwright E2E tests.`,
     }),
     "walkscope.svg": bentoCard({
       uid: "ws",
@@ -450,11 +463,11 @@ function buildThemeAssets(themeName, C) {
         "OSM opening hours at ETA & local-first SQLite.",
       ],
       link: "Walkscope",
-      stat: String(p.walkscopeTests),
-      statLabel: "PASSING TESTS",
+      stat: String(p.walkscopeTests.value),
+      statLabel: p.walkscopeTests.unit,
       art: () => miniWaveArt(),
       css: WAVE_CSS,
-      label: `Walkscope pedestrian navigation engine, ${p.walkscopeTests} passing tests.`,
+      label: `Walkscope pedestrian navigation engine, ${p.walkscopeTests.value} passing tests.`,
     }),
     "cyclonesense.svg": bentoCard({
       uid: "cyc",
@@ -465,11 +478,11 @@ function buildThemeAssets(themeName, C) {
         "Rust/PyO3 SIMD core (research prototype).",
       ],
       link: "cyclonesense",
-      stat: String(p.cyclonesenseTests),
-      statLabel: "BACKEND TESTS",
+      stat: String(p.cyclonesenseTests.value),
+      statLabel: p.cyclonesenseTests.unit,
       art: () => miniCycloneArt(),
       css: CYCLONE_CSS,
-      label: `CycloneSense research prototype, ${p.cyclonesenseTests} backend tests passing.`,
+      label: `CycloneSense research prototype, ${p.cyclonesenseTests.value} backend tests passing.`,
     }),
     "opensource.svg": bentoCard({
       uid: "oss",
@@ -477,14 +490,14 @@ function buildThemeAssets(themeName, C) {
       title: "sickn33/agentic-awesome-skills",
       body: [
         `${o.skillsMergedPrs} landed PRs (${o.skillsDirectMergedPrs} direct + ${o.skillsConsolidatedMergedPrs} consolidated).`,
-        `${o.skillsMergedCount} original skills + ${o.skillsCorrectionsCount} skill fixes merged.`,
+        `${m.skillsMergedCount} original skills + ${m.skillsCorrectionsCount} skill fixes merged.`,
       ],
       link: "sickn33/agentic-awesome-skills",
       stat: String(o.totalMergedUpstreamPrs),
       statLabel: "LANDED PRS",
       art: () => miniHubArt(),
       css: HUB_CSS,
-      label: `Open source contributions: ${o.totalMergedUpstreamPrs} landed PRs (${o.skillsMergedCount} skills and ${o.skillsCorrectionsCount} fixes) in agentic-awesome-skills.`,
+      label: `Open source contributions: ${o.totalMergedUpstreamPrs} landed PRs (${m.skillsMergedCount} skills and ${m.skillsCorrectionsCount} fixes) in agentic-awesome-skills.`,
     }),
     "now.svg": bentoCard({
       uid: "now",

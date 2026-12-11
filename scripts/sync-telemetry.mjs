@@ -1,6 +1,7 @@
 // Fetches live public GitHub telemetry for Koushik-Katkam, including directly merged PRs,
-// maintainer-consolidated PRs, and the 365-day contribution calendar, then updates
-// data/telemetry.json and injects <!--START_SECTION:activity--> into README.md.
+// maintainer-consolidated PRs (verified against merged target PRs), and the timezone-bounded
+// 365-day contribution calendar, then updates data/telemetry.json (`live` section only)
+// and injects <!--START_SECTION:activity--> into README.md.
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -18,6 +19,65 @@ const LEVEL_MAP = {
   FOURTH_QUARTILE: "4",
 };
 
+function formatDateInTimeZone(date, timeZone) {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(date);
+}
+
+function addDaysYmd(ymd, deltaDays) {
+  const [y, m, d] = ymd.split("-").map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d + deltaDays));
+  return dt.toISOString().slice(0, 10);
+}
+
+function diffDaysYmd(a, b) {
+  const [ya, ma, da] = a.split("-").map(Number);
+  const [yb, mb, db] = b.split("-").map(Number);
+  const ta = Date.UTC(ya, ma - 1, da);
+  const tb = Date.UTC(yb, mb - 1, db);
+  return Math.round((tb - ta) / 86400000);
+}
+
+function getTimeZoneOffsetMs(date, timeZone) {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone,
+    hour12: false,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+  }).formatToParts(date);
+  const map = Object.fromEntries(parts.map((p) => [p.type, p.value]));
+  const hour = map.hour === "24" ? "00" : map.hour;
+  const asUtc = Date.UTC(
+    Number(map.year),
+    Number(map.month) - 1,
+    Number(map.day),
+    Number(hour),
+    Number(map.minute),
+    Number(map.second)
+  );
+  return asUtc - Math.floor(date.getTime() / 1000) * 1000;
+}
+
+function tzBoundaryIso(ymd, timeZone, endOfDay = false) {
+  const [y, m, d] = ymd.split("-").map(Number);
+  const approxUtc = new Date(
+    Date.UTC(y, m - 1, d, endOfDay ? 23 : 0, endOfDay ? 59 : 0, endOfDay ? 59 : 0)
+  );
+  const offset1 = getTimeZoneOffsetMs(approxUtc, timeZone);
+  const adjusted = new Date(approxUtc.getTime() - offset1);
+  const offset2 = getTimeZoneOffsetMs(adjusted, timeZone);
+  const exact = new Date(approxUtc.getTime() - offset2);
+  return exact.toISOString().replace(/\.\d{3}Z$/, "Z");
+}
+
 async function ghJson(url, opts = {}) {
   const headers = {
     Accept: "application/vnd.github+json",
@@ -32,23 +92,131 @@ async function ghJson(url, opts = {}) {
   return res.json();
 }
 
-async function searchPrs(q, perPage = 1) {
-  return ghJson(`https://api.github.com/search/issues?q=${encodeURIComponent(q)}&sort=updated&order=desc&per_page=${perPage}`);
+async function ghGraphql(query, variables) {
+  if (!TOKEN) {
+    throw new Error("GitHub token required for GraphQL API calls.");
+  }
+  const json = await ghJson("https://api.github.com/graphql", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ query, variables }),
+  });
+  if (Array.isArray(json.errors) && json.errors.length > 0) {
+    const msgs = json.errors.map((e) => e.message || JSON.stringify(e)).join("; ");
+    throw new Error(`GitHub GraphQL errors: ${msgs}`);
+  }
+  if (!json || typeof json.data !== "object" || json.data === null) {
+    throw new Error("Invalid empty GraphQL response payload.");
+  }
+  return json.data;
+}
+
+async function searchPrs(q, perPage = 1, page = 1) {
+  const data = await ghJson(
+    `https://api.github.com/search/issues?q=${encodeURIComponent(q)}&sort=updated&order=desc&per_page=${perPage}&page=${page}`
+  );
+  if (typeof data?.total_count !== "number" || !Array.isArray(data?.items)) {
+    throw new Error(`Malformed search response for query: ${q}`);
+  }
+  if (data.incomplete_results) {
+    throw new Error(`Incomplete search results reported by GitHub for query: ${q}`);
+  }
+  return data;
+}
+
+function extractTargetPrNumbers(body, selfPrNumber) {
+  const nums = new Set();
+  for (const m of String(body || "").matchAll(/#(\d+)|\/pull\/(\d+)/g)) {
+    const n = Number(m[1] || m[2]);
+    if (Number.isInteger(n) && n > 0 && n !== selfPrNumber) {
+      nums.add(n);
+    }
+  }
+  return [...nums];
+}
+
+async function fetchAllPrCommentsGraphql(prId, initialComments) {
+  const all = [...(initialComments?.nodes || [])];
+  let hasNextPage = Boolean(initialComments?.pageInfo?.hasNextPage);
+  let after = initialComments?.pageInfo?.endCursor || null;
+
+  const query = `
+    query($id: ID!, $after: String) {
+      node(id: $id) {
+        ... on PullRequest {
+          comments(first: 100, after: $after) {
+            pageInfo {
+              hasNextPage
+              endCursor
+            }
+            nodes {
+              author { login }
+              body
+            }
+          }
+        }
+      }
+    }
+  `;
+
+  while (hasNextPage && after) {
+    const data = await ghGraphql(query, { id: prId, after });
+    const page = data?.node?.comments;
+    if (!page) break;
+    all.push(...(page.nodes || []));
+    hasNextPage = Boolean(page.pageInfo?.hasNextPage);
+    after = page.pageInfo?.endCursor || null;
+  }
+
+  return all;
 }
 
 async function getConsolidatedPrs(username, repoWithOwner) {
-  const owner = repoWithOwner.split("/")[0];
+  const [owner, repoName] = repoWithOwner.split("/");
+  const targetMergedCache = new Map();
+
   if (TOKEN) {
-    const query = `
-      query($q: String!) {
-        search(query: $q, type: ISSUE, first: 50) {
+    const isTargetPrMergedGql = async (targetNum) => {
+      if (targetMergedCache.has(targetNum)) return targetMergedCache.get(targetNum);
+      const q = `
+        query($owner: String!, $repo: String!, $num: Int!) {
+          repository(owner: $owner, name: $repo) {
+            pullRequest(number: $num) {
+              merged
+              state
+            }
+          }
+        }
+      `;
+      const data = await ghGraphql(q, { owner, repo: repoName, num: targetNum });
+      const merged = Boolean(data?.repository?.pullRequest?.merged);
+      targetMergedCache.set(targetNum, merged);
+      return merged;
+    };
+
+    const searchQuery = `
+      query($q: String!, $after: String) {
+        search(query: $q, type: ISSUE, first: 50, after: $after) {
+          pageInfo {
+            hasNextPage
+            endCursor
+          }
           nodes {
             ... on PullRequest {
+              id
               number
               title
               url
               closedAt
-              comments(last: 10) {
+              repository {
+                isPrivate
+                nameWithOwner
+              }
+              comments(first: 100) {
+                pageInfo {
+                  hasNextPage
+                  endCursor
+                }
                 nodes {
                   author { login }
                   body
@@ -59,62 +227,146 @@ async function getConsolidatedPrs(username, repoWithOwner) {
         }
       }
     `;
-    const gql = await ghJson("https://api.github.com/graphql", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        query,
-        variables: { q: `is:pr is:closed is:unmerged author:${username} repo:${repoWithOwner}` },
-      }),
-    });
-    const nodes = gql?.data?.search?.nodes || [];
-    return nodes
-      .filter((pr) =>
-        (pr.comments?.nodes || []).some(
-          (c) => c.author?.login === owner && /Consolidated and merged into/i.test(c.body || "")
-        )
-      )
-      .map((pr) => ({
-        repo: repoWithOwner,
+
+    const allNodes = [];
+    let hasNextPage = true;
+    let after = null;
+    while (hasNextPage) {
+      const data = await ghGraphql(searchQuery, {
+        q: `is:pr is:closed is:unmerged is:public author:${username} repo:${repoWithOwner}`,
+        after,
+      });
+      const search = data?.search;
+      if (!search || !Array.isArray(search.nodes)) {
+        throw new Error("Malformed GraphQL search payload in getConsolidatedPrs.");
+      }
+      allNodes.push(...search.nodes);
+      hasNextPage = Boolean(search.pageInfo?.hasNextPage);
+      after = search.pageInfo?.endCursor || null;
+    }
+
+    const out = [];
+    for (const pr of allNodes) {
+      if (!pr || pr.repository?.isPrivate) continue;
+      const comments = await fetchAllPrCommentsGraphql(pr.id, pr.comments);
+      const matchingComments = comments.filter(
+        (c) => c.author?.login === owner && /Consolidated and merged into/i.test(c.body || "")
+      );
+      if (matchingComments.length === 0) continue;
+
+      const candidateTargets = [
+        ...new Set(matchingComments.flatMap((c) => extractTargetPrNumbers(c.body, pr.number))),
+      ];
+      if (candidateTargets.length === 0) continue;
+
+      let verifiedMerged = false;
+      for (const targetNum of candidateTargets) {
+        if (await isTargetPrMergedGql(targetNum)) {
+          verifiedMerged = true;
+          break;
+        }
+      }
+      if (!verifiedMerged) continue;
+
+      out.push({
+        repo: pr.repository?.nameWithOwner || repoWithOwner,
         number: pr.number,
         state: "consolidated",
         title: pr.title,
         url: pr.url,
         date: (pr.closedAt || "").slice(0, 10),
-      }));
-  }
-
-  const search = await searchPrs(`is:pr is:closed is:unmerged author:${username} repo:${repoWithOwner}`, 30);
-  const out = [];
-  for (const item of search.items || []) {
-    const comments = await ghJson(item.comments_url);
-    const hit = (comments || []).some(
-      (c) => c.user?.login === owner && /Consolidated and merged into/i.test(c.body || "")
-    );
-    if (hit) {
-      out.push({
-        repo: repoWithOwner,
-        number: item.number,
-        state: "consolidated",
-        title: item.title,
-        url: item.html_url,
-        date: (item.closed_at || item.updated_at || "").slice(0, 10),
       });
     }
+    return out;
+  }
+
+  // REST fallback when running locally without GITHUB_TOKEN
+  const isTargetPrMergedRest = async (targetNum) => {
+    if (targetMergedCache.has(targetNum)) return targetMergedCache.get(targetNum);
+    const prObj = await ghJson(`https://api.github.com/repos/${repoWithOwner}/pulls/${targetNum}`);
+    const merged = Boolean(prObj?.merged);
+    targetMergedCache.set(targetNum, merged);
+    return merged;
+  };
+
+  const items = [];
+  let page = 1;
+  while (true) {
+    const res = await searchPrs(
+      `is:pr is:closed is:unmerged is:public author:${username} repo:${repoWithOwner}`,
+      100,
+      page
+    );
+    items.push(...res.items);
+    if (items.length >= res.total_count || res.items.length < 100) break;
+    page += 1;
+  }
+
+  const out = [];
+  for (const item of items) {
+    const comments = [];
+    let cPage = 1;
+    while (true) {
+      const batch = await ghJson(`${item.comments_url}?per_page=100&page=${cPage}`);
+      if (!Array.isArray(batch)) break;
+      comments.push(...batch);
+      if (batch.length < 100) break;
+      cPage += 1;
+    }
+
+    const matchingComments = comments.filter(
+      (c) => c.user?.login === owner && /Consolidated and merged into/i.test(c.body || "")
+    );
+    if (matchingComments.length === 0) continue;
+
+    const candidateTargets = [
+      ...new Set(matchingComments.flatMap((c) => extractTargetPrNumbers(c.body, item.number))),
+    ];
+    if (candidateTargets.length === 0) continue;
+
+    let verifiedMerged = false;
+    for (const targetNum of candidateTargets) {
+      if (await isTargetPrMergedRest(targetNum)) {
+        verifiedMerged = true;
+        break;
+      }
+    }
+    if (!verifiedMerged) continue;
+
+    out.push({
+      repo: repoWithOwner,
+      number: item.number,
+      state: "consolidated",
+      title: item.title,
+      url: item.html_url,
+      date: (item.closed_at || item.updated_at || "").slice(0, 10),
+    });
   }
   return out;
 }
 
-async function getContributionCalendar(username) {
-  if (!TOKEN) return null;
+async function getContributionCalendar(username, timeZone) {
+  if (!TOKEN) {
+    throw new Error("GITHUB_TOKEN missing; skipping contribution calendar fetch.");
+  }
+
+  const windowEnd = formatDateInTimeZone(new Date(), timeZone);
+  const windowStart = addDaysYmd(windowEnd, -364);
+  const fromIso = tzBoundaryIso(windowStart, timeZone, false);
+  const toIso = tzBoundaryIso(windowEnd, timeZone, true);
+
   const query = `
-    query($login: String!) {
+    query($login: String!, $from: DateTime!, $to: DateTime!) {
       user(login: $login) {
-        contributionsCollection {
+        contributionsCollection(from: $from, to: $to) {
+          hasAnyRestrictedContributions
+          restrictedContributionsCount
           contributionCalendar {
             totalContributions
             weeks {
               contributionDays {
+                date
+                weekday
                 contributionCount
                 contributionLevel
               }
@@ -124,36 +376,88 @@ async function getContributionCalendar(username) {
       }
     }
   `;
-  const gql = await ghJson("https://api.github.com/graphql", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ query, variables: { login: username } }),
-  });
-  const cal = gql?.data?.user?.contributionsCollection?.contributionCalendar;
-  if (!cal) return null;
+
+  const data = await ghGraphql(query, { login: username, from: fromIso, to: toIso });
+  const cc = data?.user?.contributionsCollection;
+  const cal = cc?.contributionCalendar;
+  if (!cal || !Array.isArray(cal.weeks) || cal.weeks.length === 0) {
+    throw new Error("Invalid contributionCalendar payload from GraphQL.");
+  }
+
+  const days = [];
+  const weeks = [];
+
+  for (const week of cal.weeks) {
+    const slots = [".", ".", ".", ".", ".", ".", "."];
+    for (const day of week.contributionDays || []) {
+      if (
+        typeof day.date !== "string" ||
+        typeof day.weekday !== "number" ||
+        day.weekday < 0 ||
+        day.weekday > 6
+      ) {
+        throw new Error(`Invalid contribution day payload: ${JSON.stringify(day)}`);
+      }
+      slots[day.weekday] = LEVEL_MAP[day.contributionLevel] || "0";
+      days.push({
+        date: day.date,
+        count: Number(day.contributionCount) || 0,
+      });
+    }
+    weeks.push(slots.join(""));
+  }
+
+  if (days.length === 0) {
+    throw new Error("Contribution calendar returned zero days.");
+  }
+
+  days.sort((a, b) => a.date.localeCompare(b.date));
 
   let activeDays = 0;
   let longestStreak = 0;
-  let currentStreak = 0;
-  const weeks = [];
+  let running = 0;
+  let prevDate = null;
 
-  for (const week of cal.weeks || []) {
-    let row = "";
-    for (const day of week.contributionDays || []) {
-      row += LEVEL_MAP[day.contributionLevel] || "0";
-      if (day.contributionCount > 0) {
-        activeDays += 1;
-        currentStreak += 1;
-        if (currentStreak > longestStreak) longestStreak = currentStreak;
+  for (const day of days) {
+    if (day.count > 0) {
+      activeDays += 1;
+      if (prevDate && diffDaysYmd(prevDate, day.date) === 1) {
+        running += 1;
       } else {
-        currentStreak = 0;
+        running = 1;
       }
+      if (running > longestStreak) longestStreak = running;
+    } else {
+      running = 0;
     }
-    weeks.push(row);
+    prevDate = day.date;
   }
 
+  // Compute current streak without penalizing an incomplete current day in target timezone.
+  let idx = days.length - 1;
+  if (idx >= 0 && days[idx].date === windowEnd && days[idx].count === 0) {
+    idx -= 1;
+  }
+
+  let currentStreak = 0;
+  let expectedDate = idx >= 0 ? days[idx].date : null;
+  while (idx >= 0 && days[idx].count > 0 && days[idx].date === expectedDate) {
+    currentStreak += 1;
+    expectedDate = addDaysYmd(days[idx].date, -1);
+    idx -= 1;
+  }
+
+  const restrictedCount = Number(cc.restrictedContributionsCount) || 0;
+  const publicContributionsCount = Math.max(0, (Number(cal.totalContributions) || 0) - restrictedCount);
+
   return {
-    total: cal.totalContributions ?? 0,
+    windowStart,
+    windowEnd,
+    timezone: timeZone,
+    scope: restrictedCount > 0 ? "public-plus-restricted-account-setting" : "public-only",
+    publicContributionsCount,
+    restrictedContributionsCount: restrictedCount,
+    total: Number(cal.totalContributions) || 0,
     activeDays,
     longestStreak,
     currentStreak,
@@ -162,10 +466,10 @@ async function getContributionCalendar(username) {
 }
 
 function repoFromApiUrl(apiRepoUrl) {
-  return apiRepoUrl.replace("https://api.github.com/repos/", "");
+  return String(apiRepoUrl || "").replace("https://api.github.com/repos/", "");
 }
 
-function formatActivityMarkdown(items, updatedAt) {
+function formatActivityMarkdown(items, syncedAt) {
   const lines = items.map((it) => {
     const tag =
       it.state === "consolidated"
@@ -175,11 +479,11 @@ function formatActivityMarkdown(items, updatedAt) {
           : "Open";
     return `- **[${tag}]** [${it.repo}#${it.number}](${it.url}) (${it.date}) — ${it.title}`;
   });
-  lines.push(`- <sub>Synced from GitHub API on ${updatedAt.slice(0, 10)}.</sub>`);
+  lines.push(`- <sub>Synced from GitHub API on ${syncedAt.slice(0, 10)}.</sub>`);
   return lines.join("\n");
 }
 
-function updateReadmeFeed(items, updatedAt) {
+function updateReadmeFeed(items, syncedAt) {
   const startTag = "<!--START_SECTION:activity-->";
   const endTag = "<!--END_SECTION:activity-->";
   const readme = readFileSync(README_PATH, "utf8");
@@ -187,7 +491,7 @@ function updateReadmeFeed(items, updatedAt) {
   const endIdx = readme.indexOf(endTag);
   if (startIdx === -1 || endIdx === -1 || endIdx < startIdx) return false;
 
-  const replacement = `${startTag}\n${formatActivityMarkdown(items, updatedAt)}\n${endTag}`;
+  const replacement = `${startTag}\n${formatActivityMarkdown(items, syncedAt)}\n${endTag}`;
   const nextReadme = readme.slice(0, startIdx) + replacement + readme.slice(endIdx + endTag.length);
   if (nextReadme !== readme) {
     writeFileSync(README_PATH, nextReadme, "utf8");
@@ -196,18 +500,75 @@ function updateReadmeFeed(items, updatedAt) {
   return false;
 }
 
+async function safeFetch(label, fn) {
+  try {
+    return { ok: true, value: await fn() };
+  } catch (err) {
+    console.warn(`[telemetry warning] ${label}: ${err.message}`);
+    return { ok: false, error: err };
+  }
+}
+
 async function main() {
   const prev = JSON.parse(readFileSync(DATA_PATH, "utf8"));
-  const user = await ghJson(`https://api.github.com/users/${prev.username}`);
+  if (!prev?.username || !prev?.live?.upstream?.skillsRepo) {
+    throw new Error("Invalid data/telemetry.json schema: missing username or live.upstream.skillsRepo.");
+  }
 
-  const [skillsMerged, skillsOpen, latestMergedFeed, latestOpenFeed, consolidated, calendar] = await Promise.all([
-    searchPrs(`is:pr is:merged author:${prev.username} repo:${prev.opensource.skillsRepo}`, 1),
-    searchPrs(`is:pr is:open author:${prev.username} repo:${prev.opensource.skillsRepo}`, 1),
-    searchPrs(`is:pr is:merged author:${prev.username} -user:${prev.username}`, 5),
-    searchPrs(`is:pr is:open author:${prev.username} -user:${prev.username}`, 3),
-    getConsolidatedPrs(prev.username, prev.opensource.skillsRepo),
-    getContributionCalendar(prev.username),
-  ]);
+  const username = prev.username;
+  const timeZone = prev.timezone || "Asia/Kolkata";
+  const skillsRepo = prev.live.upstream.skillsRepo;
+
+  const [userRes, mergedRes, openRes, latestMergedRes, latestOpenRes, consolidatedRes, calendarRes] =
+    await Promise.all([
+      safeFetch("user profile", async () => {
+        const u = await ghJson(`https://api.github.com/users/${username}`);
+        if (typeof u?.public_repos !== "number") {
+          throw new Error("Missing numeric public_repos in user API response.");
+        }
+        return u;
+      }),
+      safeFetch("skills direct merged PRs", () =>
+        searchPrs(`is:pr is:merged is:public author:${username} repo:${skillsRepo}`, 1)
+      ),
+      safeFetch("skills open PRs", () =>
+        searchPrs(`is:pr is:open is:public author:${username} repo:${skillsRepo}`, 1)
+      ),
+      safeFetch("latest public merged PR feed", () =>
+        searchPrs(`is:pr is:merged is:public author:${username} -user:${username}`, 5)
+      ),
+      safeFetch("latest public open PR feed", () =>
+        searchPrs(`is:pr is:open is:public author:${username} -user:${username}`, 3)
+      ),
+      safeFetch("consolidated PRs", () => getConsolidatedPrs(username, skillsRepo)),
+      safeFetch("contribution calendar", () => getContributionCalendar(username, timeZone)),
+    ]);
+
+  const allSucceeded = [
+    userRes,
+    mergedRes,
+    openRes,
+    latestMergedRes,
+    latestOpenRes,
+    consolidatedRes,
+    calendarRes,
+  ].some((r) => r.ok);
+  if (!allSucceeded) {
+    throw new Error("All telemetry API requests failed; aborting without modifying telemetry.json.");
+  }
+
+  const prevLive = prev.live;
+  const prevUpstream = prevLive.upstream;
+
+  const skillsDirectMergedPrs = mergedRes.ok
+    ? mergedRes.value.total_count
+    : prevUpstream.skillsDirectMergedPrs;
+  const consolidated = consolidatedRes.ok ? consolidatedRes.value : null;
+  const skillsConsolidatedMergedPrs = consolidated
+    ? consolidated.length
+    : prevUpstream.skillsConsolidatedMergedPrs;
+  const skillsMergedPrs = skillsDirectMergedPrs + skillsConsolidatedMergedPrs;
+  const skillsOpenPrs = openRes.ok ? openRes.value.total_count : prevUpstream.skillsOpenPrs;
 
   const mapPr = (item, state) => ({
     repo: repoFromApiUrl(item.repository_url),
@@ -218,23 +579,29 @@ async function main() {
     date: (item.closed_at || item.updated_at || item.created_at).slice(0, 10),
   });
 
-  const directMergedItems = (latestMergedFeed.items || []).map((i) => mapPr(i, "merged"));
-  const landedItems = [...consolidated, ...directMergedItems].sort(
-    (a, b) => b.date.localeCompare(a.date) || b.number - a.number
-  );
-  const openItems = (latestOpenFeed.items || []).map((i) => mapPr(i, "open"));
-  const recentActivity = [...openItems.slice(0, 2), ...landedItems].slice(0, 5);
+  let nextActivity = prevLive.recentActivity;
+  if (latestMergedRes.ok || latestOpenRes.ok || consolidatedRes.ok) {
+    const directMergedItems = latestMergedRes.ok
+      ? (latestMergedRes.value.items || []).map((i) => mapPr(i, "merged"))
+      : [];
+    const openItems = latestOpenRes.ok
+      ? (latestOpenRes.value.items || []).map((i) => mapPr(i, "open"))
+      : [];
+    const consolidatedItems = consolidated || prevLive.recentActivity.filter((i) => i.state === "consolidated");
+    const landedItems = [...consolidatedItems, ...directMergedItems].sort(
+      (a, b) => b.date.localeCompare(a.date) || b.number - a.number
+    );
+    const candidateActivity = [...openItems.slice(0, 2), ...landedItems].slice(0, 5);
+    if (candidateActivity.length > 0) {
+      nextActivity = candidateActivity;
+    }
+  }
 
-  const skillsDirectMergedPrs = skillsMerged.total_count ?? prev.opensource.skillsDirectMergedPrs ?? 0;
-  const skillsConsolidatedMergedPrs = consolidated.length;
-  const skillsMergedPrs = skillsDirectMergedPrs + skillsConsolidatedMergedPrs;
-  const skillsOpenPrs = skillsOpen.total_count ?? prev.opensource.skillsOpenPrs;
-
-  const next = {
-    ...prev,
-    publicRepos: user.public_repos ?? prev.publicRepos,
-    opensource: {
-      ...prev.opensource,
+  const nextLive = {
+    ...prevLive,
+    publicRepos: userRes.ok ? userRes.value.public_repos : prevLive.publicRepos,
+    upstream: {
+      ...prevUpstream,
       skillsDirectMergedPrs,
       skillsConsolidatedMergedPrs,
       skillsMergedPrs,
@@ -242,20 +609,30 @@ async function main() {
       totalMergedUpstreamPrs: skillsMergedPrs,
       totalOpenUpstreamPrs: skillsOpenPrs,
     },
-    contributions: calendar || prev.contributions,
-    recentActivity: recentActivity.length > 0 ? recentActivity : prev.recentActivity,
+    contributions: calendarRes.ok ? calendarRes.value : prevLive.contributions,
+    recentActivity: nextActivity,
   };
 
-  const changed = JSON.stringify({ ...prev, updatedAt: "" }) !== JSON.stringify({ ...next, updatedAt: "" });
-  if (changed) {
-    next.updatedAt = new Date().toISOString().replace(/\.\d{3}Z$/, "Z");
-    writeFileSync(DATA_PATH, JSON.stringify(next, null, 2) + "\n", "utf8");
-    console.log("Telemetry updated:", next.opensource);
+  const prevComparable = JSON.stringify({ ...prev, updatedAt: "", live: { ...prevLive, syncedAt: "" } });
+  const nextComparable = JSON.stringify({ ...prev, updatedAt: "", live: { ...nextLive, syncedAt: "" } });
+
+  let effectiveSyncedAt = prevLive.syncedAt || prev.updatedAt;
+  if (prevComparable !== nextComparable) {
+    const nowIso = new Date().toISOString().replace(/\.\d{3}Z$/, "Z");
+    effectiveSyncedAt = nowIso;
+    nextLive.syncedAt = nowIso;
+    const nextDoc = {
+      ...prev,
+      updatedAt: nowIso,
+      live: nextLive,
+    };
+    writeFileSync(DATA_PATH, JSON.stringify(nextDoc, null, 2) + "\n", "utf8");
+    console.log("Telemetry updated:", nextDoc.live.upstream);
   } else {
     console.log("Telemetry unchanged; keeping existing data/telemetry.json.");
   }
 
-  const readmeUpdated = updateReadmeFeed(next.recentActivity, next.updatedAt);
+  const readmeUpdated = updateReadmeFeed(nextLive.recentActivity, effectiveSyncedAt);
   if (readmeUpdated) {
     console.log("Updated README.md live activity section.");
   }
