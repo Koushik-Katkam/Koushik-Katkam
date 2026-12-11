@@ -1,4 +1,4 @@
-<a href="https://koushik-katkam.github.io">
+<a href="https://github.com/Koushik-Katkam">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/obsidian/banner.svg">
   <source media="(prefers-color-scheme: light)" srcset="assets/paper/banner.svg">
@@ -9,7 +9,6 @@
 <p align="center">B.Tech Data Science @ KUCET. Applied AI, Rust/Python systems, cybersecurity &amp; mobile engineering.</p>
 
 <p align="center">
-<a href="https://koushik-katkam.github.io"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/obsidian/btn-portfolio.svg"><source media="(prefers-color-scheme: light)" srcset="assets/paper/btn-portfolio.svg"><img src="assets/obsidian/btn-portfolio.svg" height="40" alt="Interactive Portfolio: koushik-katkam.github.io"></picture></a>&nbsp;
 <a href="https://github.com/Koushik-Katkam"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/obsidian/btn-github.svg"><source media="(prefers-color-scheme: light)" srcset="assets/paper/btn-github.svg"><img src="assets/obsidian/btn-github.svg" height="40" alt="GitHub: Koushik-Katkam"></picture></a>&nbsp;
 <a href="https://linkedin.com/in/koushik-katkam"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/obsidian/btn-linkedin.svg"><source media="(prefers-color-scheme: light)" srcset="assets/paper/btn-linkedin.svg"><img src="assets/obsidian/btn-linkedin.svg" height="40" alt="LinkedIn: Koushik Katkam"></picture></a>&nbsp;
 <a href="https://huggingface.co/Koushik-Katkam"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/obsidian/btn-huggingface.svg"><source media="(prefers-color-scheme: light)" srcset="assets/paper/btn-huggingface.svg"><img src="assets/obsidian/btn-huggingface.svg" height="40" alt="Hugging Face: Koushik-Katkam"></picture></a>&nbsp;
@@ -19,7 +18,7 @@
 </p>
 
 > [!NOTE]
-> Telemetry metrics and the live activity feed below are synced every 12 hours via self-hosted GitHub Actions (`data/telemetry.json`) without third-party stat proxies. Explore interactive demos at [koushik-katkam.github.io](https://koushik-katkam.github.io).
+> Telemetry metrics, contribution calendar, and the live activity feed below are synced every 12 hours via self-hosted GitHub Actions (`data/telemetry.json`) without third-party stat proxies.
 
 ---
 
@@ -42,7 +41,7 @@
 
 ### Interactive Telemetry Preview
 
-<a href="https://koushik-katkam.github.io">
+<a href="https://github.com/Koushik-Katkam/guardai">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/media/telemetry-globe-dark.webp">
   <source media="(prefers-color-scheme: light)" srcset="assets/media/telemetry-globe-light.webp">
@@ -70,7 +69,7 @@ flowchart LR
 <table>
   <tr>
     <td width="50%"><a href="https://github.com/sickn33/agentic-awesome-skills/pulls?q=is%3Apr+author%3AKoushik-Katkam"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/obsidian/opensource.svg"><source media="(prefers-color-scheme: light)" srcset="assets/paper/opensource.svg"><img src="assets/obsidian/opensource.svg" width="100%" alt="Open source: 41 landed PRs (31 direct, 10 consolidated) in agentic-awesome-skills."></picture></a></td>
-    <td width="50%"><a href="https://koushik-katkam.github.io"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/obsidian/now.svg"><source media="(prefers-color-scheme: light)" srcset="assets/paper/now.svg"><img src="assets/obsidian/now.svg" width="100%" alt="Now: B.Tech Data Science student at KUCET building verifiable AI, Rust PyO3, and edge systems."></picture></a></td>
+    <td width="50%"><a href="https://linkedin.com/in/koushik-katkam"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/obsidian/now.svg"><source media="(prefers-color-scheme: light)" srcset="assets/paper/now.svg"><img src="assets/obsidian/now.svg" width="100%" alt="Now: B.Tech Data Science student at KUCET building verifiable AI, Rust PyO3, and edge systems."></picture></a></td>
   </tr>
 </table>
 
@@ -253,7 +252,6 @@ flowchart LR
 
 ## Connect
 
-- **Interactive Portfolio:** [koushik-katkam.github.io](https://koushik-katkam.github.io)
 - **GitHub:** [Koushik-Katkam](https://github.com/Koushik-Katkam)
 - **LinkedIn:** [Koushik Katkam](https://linkedin.com/in/koushik-katkam)
 - **Hugging Face:** [Koushik-Katkam](https://huggingface.co/Koushik-Katkam)

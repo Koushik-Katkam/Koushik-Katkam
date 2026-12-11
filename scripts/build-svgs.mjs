@@ -161,7 +161,7 @@ function buildThemeAssets(themeName, C) {
 
     const body =
       surface(W, H, [715, 165, 340], uid) +
-      `<text class="mono" x="48" y="96" font-size="12" fill="${C.t}" letter-spacing=".05em">koushik-katkam.github.io</text>` +
+      `<text class="mono" x="48" y="96" font-size="12" fill="${C.t}" letter-spacing=".05em">github.com/Koushik-Katkam</text>` +
       `<text class="sans" x="46" y="152" font-size="48" font-weight="600" fill="${C.w}" letter-spacing="-.03em">Koushik Katkam</text>` +
       `<text class="sans" x="48" y="188" font-size="17" fill="${C.subText}">Applied AI, Systems &amp; Full-Stack Engineering</text>` +
       `<text class="mono" x="48" y="218" font-size="12" fill="${C.s}">Python · Rust · TypeScript · Flutter · Kotlin · Go</text>` +
@@ -494,7 +494,7 @@ function buildThemeAssets(themeName, C) {
         "Building verifiable AI, Rust/PyO3 & edge systems.",
         "Open-source verification & security contributor.",
       ],
-      link: "koushik-katkam.github.io",
+      link: "linkedin.com/in/koushik-katkam",
       stat: "KUCET",
       statLabel: "WARANGAL, IN",
       statSize: 30,
@@ -502,7 +502,6 @@ function buildThemeAssets(themeName, C) {
       css: MATRIX_CSS,
       label: "Now: B.Tech Data Science student at KUCET building verifiable AI, Rust PyO3, and edge systems.",
     }),
-    "btn-portfolio.svg": button("Portfolio"),
     "btn-github.svg": button("GitHub"),
     "btn-linkedin.svg": button("LinkedIn"),
     "btn-huggingface.svg": button("HuggingFace"),
